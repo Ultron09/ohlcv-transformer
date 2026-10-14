@@ -35,3 +35,4 @@ ohlcv_cache/
 
 # Jupyter
 .ipynb_checkpoints/
+watchdog.log

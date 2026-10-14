@@ -11,7 +11,7 @@ import torch
 class DatasetConfig:
     repo_id: str = "mito0o852/OHLCV-1m"
     # Choose date ranges to process. Each file is data/ohlcv_YYYY-MM.parquet
-    start_year: int = 2020
+    start_year: int = 2010
     end_year: int = 2025
     
     # Target top liquid tickers to maximize signal and limit noise (leave empty for all tickers)

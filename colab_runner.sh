@@ -59,7 +59,7 @@ threading.Thread(target=keepalive, daemon=True).start()
 # 6. Launch Training Loop
 echo "⚡ [ULTRON] Launching autonomous training loop..."
 python3 train.py \
-    --start_year 2021 \
+    --start_year 2010 \
     --end_year 2025 \
     --batch_size 64 \
     --grad_accum 4 \

@@ -139,7 +139,7 @@ bash colab_runner.sh
 Or run directly with customized parameters:
 ```bash
 python3 train.py \
-    --start_year 2021 \
+    --start_year 2010 \
     --end_year 2025 \
     --batch_size 64 \
     --grad_accum 4 \
