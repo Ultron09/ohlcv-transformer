@@ -48,14 +48,26 @@ class Trainer1B:
         total_params = self.model.count_parameters()
         print(f"✅ [ULTRON 1B] Model Loaded: {total_params:,} parameters ({total_params/1e9:.3f} Billion)")
 
-        # Optimizer: Standard 32-bit AdamW (supported by A100 80GB VRAM)
-        self.optimizer = torch.optim.AdamW(
-            self.model.parameters(),
-            lr=train_cfg.learning_rate,
-            weight_decay=train_cfg.weight_decay,
-            betas=(0.9, 0.95),
-            eps=1e-8
-        )
+        # Optimizer: 8-bit AdamW via bitsandbytes (drops static optimizer VRAM from 9.5GB to 2.4GB)
+        try:
+            import bitsandbytes as bnb
+            print("⚡ [ULTRON 1B] Utilizing 8-bit AdamW (bitsandbytes) for ultra-low VRAM footprint.")
+            self.optimizer = bnb.optim.AdamW8bit(
+                self.model.parameters(),
+                lr=train_cfg.learning_rate,
+                weight_decay=train_cfg.weight_decay,
+                betas=(0.9, 0.95),
+                eps=1e-8
+            )
+        except Exception as e:
+            print(f"⚠️ [ULTRON 1B] bitsandbytes unavailable ({e}). Falling back to standard AdamW.")
+            self.optimizer = torch.optim.AdamW(
+                self.model.parameters(),
+                lr=train_cfg.learning_rate,
+                weight_decay=train_cfg.weight_decay,
+                betas=(0.9, 0.95),
+                eps=1e-8
+            )
 
         # Losses
         self.huber_loss = nn.HuberLoss(delta=0.01)
@@ -95,20 +107,32 @@ class Trainer1B:
         except Exception as e:
             print(f"⚠️ [ULTRON 1B] HF upload notice: {e}")
 
+    def _log_telemetry(self, entry: dict):
+        telemetry_file = "/content/telemetry_1b.jsonl"
+        try:
+            import json
+            with open(telemetry_file, "a") as f:
+                f.write(json.dumps(entry) + "\n")
+        except Exception:
+            pass
+
     def _sync_remote_log(self):
-        log_file = "/content/train_1b.log"
-        if os.path.exists(log_file) and self.hf_token:
-            try:
-                from huggingface_hub import HfApi
-                api = HfApi(token=self.hf_token)
-                api.upload_file(
-                    path_or_fileobj=log_file,
-                    path_in_repo="logs/train_1b.log",
-                    repo_id=self.hf_repo_id,
-                    repo_type="model"
-                )
-            except Exception:
-                pass
+        if not self.hf_token:
+            return
+        try:
+            from huggingface_hub import HfApi
+            api = HfApi(token=self.hf_token)
+            for fname in ["train_1b.log", "telemetry_1b.jsonl"]:
+                fpath = f"/content/{fname}"
+                if os.path.exists(fpath):
+                    api.upload_file(
+                        path_or_fileobj=fpath,
+                        path_in_repo=f"logs/{fname}",
+                        repo_id=self.hf_repo_id,
+                        repo_type="model"
+                    )
+        except Exception:
+            pass
 
     def _save_checkpoint(self, is_best: bool = False, push_hf: bool = True):
         state = {
@@ -238,15 +262,38 @@ class Trainer1B:
                             vram_gb = torch.cuda.memory_allocated() / 1e9 if self.device.type == "cuda" else 0.0
                             rate = (self.train_cfg.batch_size * self.train_cfg.grad_accum_steps) / max(1e-4, (time.time() - t0))
                             with torch.no_grad():
-                                dir_acc = ((pred_logits > 0.0) == target_dir).float().mean().item() * 100.0
+                                horizon_matches = ((pred_logits > 0.0) == target_dir).float()
+                                dir_acc = horizon_matches.mean().item() * 100.0
+                                # Per-horizon directional accuracies: [1m, 3m, 5m, 15m, 30m, 60m, 390m]
+                                horizon_accs = [round(horizon_matches[:, h].mean().item() * 100.0, 1) for h in range(horizon_matches.shape[1])]
+
+                            log_entry = {
+                                "step": self.global_step,
+                                "epoch": epoch + 1,
+                                "shard_idx": shard_idx,
+                                "shard_file": shard_name,
+                                "total_loss": round(total_loss.item()*self.train_cfg.grad_accum_steps, 4),
+                                "reg_loss": round(reg_loss.item(), 4),
+                                "dir_loss": round(dir_loss.item(), 4),
+                                "dir_acc_total": round(dir_acc, 2),
+                                "horizon_accs": horizon_accs,
+                                "lr": float(f"{lr:.2e}"),
+                                "vram_gb": round(vram_gb, 2),
+                                "rate_win_s": round(rate, 1),
+                                "timestamp": time.time()
+                            }
+                            self._log_telemetry(log_entry)
+
+                            h_str = f"1m:{horizon_accs[0]}% 5m:{horizon_accs[2]}% 15m:{horizon_accs[3]}% 1h:{horizon_accs[5]}%"
                             print(
                                 f"⚡ [1B Step {self.global_step:05d}] "
                                 f"Loss: {total_loss.item()*self.train_cfg.grad_accum_steps:.4f} "
                                 f"(Reg: {reg_loss.item():.4f}, Dir: {dir_loss.item():.4f}) | "
-                                f"Dir Acc: {dir_acc:.1f}% | "
+                                f"Dir Acc: {dir_acc:.1f}% ({h_str}) | "
                                 f"LR: {lr:.2e} | "
                                 f"VRAM: {vram_gb:.2f}GB | "
-                                f"{rate:.1f} win/s"
+                                f"{rate:.1f} win/s",
+                                flush=True
                             )
                             t0 = time.time()
 
