@@ -62,6 +62,30 @@ Raw Minute Candlesticks (90GB Parquet Shards on HF Hub)
 └─────────────────────────────────────────────────────────────┘
 ```
 
+![Architecture Schematic](assets/architecture_schematic.png)
+
+---
+
+## 📊 Empirical Training Telemetry (Tesla T4 GPU)
+
+Trained across all 12 monthly shards of the 2024 trading year (**26,000,000+ raw minute bars**, ~151,000 overlapping sliding windows across top US liquid equities).
+
+![Training Telemetry](assets/training_telemetry.png)
+
+### 📈 Multi-Horizon Forecast Curves & Confidence
+
+The model forecasts both continuous return curves and upward movement probabilities across multiple discrete temporal horizons (1m, 3m, 5m, 10m, and 15m):
+
+![Multi-Horizon Forecast Curves](assets/multi_horizon_forecast.png)
+
+| Horizon | Sample A (Tech Breakout) | Sample B (Mean Reversion) | Sample C (Momentum Spike) | Signal Confidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **1-Minute** | `+0.5032%` | `+0.2899%` | `+1.0101%` | `50.9%` P(Up) |
+| **3-Minute** | `+0.8202%` | `+0.0537%` | `+0.6119%` | `52.5%` P(Up) |
+| **5-Minute** | `+0.5146%` | `-1.0078%` | `-0.8469%` | `49.3%` P(Up) |
+| **10-Minute**| `-1.2062%` | `-0.5882%` | `+0.1730%` | `48.7%` P(Up) |
+| **15-Minute**| `-0.3365%` | `+0.4570%` | `-0.3456%` | `49.0%` P(Up) |
+
 ---
 
 ## 📂 Repository Structure
