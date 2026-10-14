@@ -49,7 +49,7 @@ class StreamingShardManager:
     def _discover_remote_shards(self) -> List[str]:
         """Discovers Parquet file paths in HF repo matching year filters."""
         try:
-            fs = HfFileSystem()
+            fs = HfFileSystem(token=self.cfg.hf_token)
             all_files = fs.ls(f"datasets/{self.cfg.repo_id}/data", detail=False)
         except Exception as e:
             print(f"⚠️ [ULTRON] Direct HfFileSystem query failed ({e}). Constructing standard filenames...")
@@ -83,12 +83,13 @@ class StreamingShardManager:
             
             print(f"\n⚡ [ULTRON] Fetching shard: {filename} ...")
             try:
-                # Download single shard (~300MB) directly from HuggingFace
+                # Download single shard (~300MB) directly from HuggingFace with authentication
                 downloaded_file = hf_hub_download(
                     repo_id=self.cfg.repo_id,
                     repo_type="dataset",
                     filename=rel_path,
                     local_dir=self.cfg.cache_dir,
+                    token=self.cfg.hf_token,
                     force_download=False
                 )
             except Exception as e:

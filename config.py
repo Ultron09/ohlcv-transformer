@@ -32,6 +32,9 @@ class DatasetConfig:
     
     # Local ephemeral storage path for downloading 1 parquet file at a time
     cache_dir: str = "/tmp/ohlcv_cache"
+    
+    # Hugging Face API key / authentication token for high-rate limit transfers
+    hf_token: Optional[str] = field(default_factory=lambda: os.environ.get("HF_TOKEN"))
 
 @dataclass
 class ModelConfig:

@@ -23,6 +23,12 @@ echo "⚡ [ULTRON] Verifying and installing essential runtime dependencies..."
 pip install -q --upgrade pip
 pip install -q pyarrow fastparquet huggingface_hub pandas numpy torch torchvision torchaudio
 
+# Authenticate Hugging Face Hub if token exists
+if [ -n "$HF_TOKEN" ]; then
+    echo "⚡ [ULTRON] Authenticating Hugging Face Hub with HF_TOKEN..."
+    python3 -c "import os, huggingface_hub; huggingface_hub.login(token=os.environ.get('HF_TOKEN'), add_to_git_credential=True)" 2>/dev/null || true
+fi
+
 # 3. Mount Google Drive for persistent checkpoints (if running inside Google Colab)
 python3 -c "
 try:
