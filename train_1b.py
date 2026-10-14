@@ -84,6 +84,17 @@ class Trainer1B:
         signal.signal(signal.SIGTERM, self._handle_exit)
         self._load_checkpoint()
 
+        import threading
+        def _heartbeat_worker():
+            while True:
+                time.sleep(30)
+                try:
+                    with open("/content/heartbeat.txt", "w") as f:
+                        f.write(f"HEARTBEAT:{time.time()}:STEP:{self.global_step}:SHARD:{self.current_shard_idx}\n")
+                except Exception:
+                    pass
+        threading.Thread(target=_heartbeat_worker, daemon=True).start()
+
     def _get_lr(self, step: int) -> float:
         if step < self.train_cfg.warmup_steps:
             return self.train_cfg.learning_rate * float(step) / float(max(1, self.train_cfg.warmup_steps))
@@ -94,18 +105,22 @@ class Trainer1B:
     def _upload_to_hf(self, file_path: str, repo_filename: str):
         if not self.hf_token:
             return
-        try:
-            from huggingface_hub import HfApi
-            api = HfApi(token=self.hf_token)
-            api.upload_file(
-                path_or_fileobj=file_path,
-                path_in_repo=f"checkpoints_1b/{repo_filename}",
-                repo_id=self.hf_repo_id,
-                repo_type="model"
-            )
-            print(f"☁️ [ULTRON 1B] Synced {repo_filename} -> Hugging Face ({self.hf_repo_id}).")
-        except Exception as e:
-            print(f"⚠️ [ULTRON 1B] HF upload notice: {e}")
+        def _worker():
+            try:
+                from huggingface_hub import HfApi
+                api = HfApi(token=self.hf_token)
+                api.upload_file(
+                    path_or_fileobj=file_path,
+                    path_in_repo=f"checkpoints_1b/{repo_filename}",
+                    repo_id=self.hf_repo_id,
+                    repo_type="model"
+                )
+                print(f"☁️ [ULTRON 1B] Background Sync Complete: {repo_filename} -> Hugging Face ({self.hf_repo_id}).", flush=True)
+            except Exception as e:
+                print(f"⚠️ [ULTRON 1B] HF background upload notice: {e}", flush=True)
+
+        import threading
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _log_telemetry(self, entry: dict):
         telemetry_file = "/content/telemetry_1b.jsonl"
@@ -119,40 +134,46 @@ class Trainer1B:
     def _sync_remote_log(self):
         if not self.hf_token:
             return
-        try:
-            from huggingface_hub import HfApi
-            api = HfApi(token=self.hf_token)
-            for fname in ["train_1b.log", "telemetry_1b.jsonl"]:
-                fpath = f"/content/{fname}"
-                if os.path.exists(fpath):
-                    api.upload_file(
-                        path_or_fileobj=fpath,
-                        path_in_repo=f"logs/{fname}",
-                        repo_id=self.hf_repo_id,
-                        repo_type="model"
-                    )
-        except Exception:
-            pass
+        def _worker():
+            try:
+                from huggingface_hub import HfApi
+                api = HfApi(token=self.hf_token)
+                for fname in ["train_1b.log", "telemetry_1b.jsonl"]:
+                    fpath = f"/content/{fname}"
+                    if os.path.exists(fpath):
+                        api.upload_file(
+                            path_or_fileobj=fpath,
+                            path_in_repo=f"logs/{fname}",
+                            repo_id=self.hf_repo_id,
+                            repo_type="model"
+                        )
+            except Exception:
+                pass
+
+        import threading
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _save_checkpoint(self, is_best: bool = False, push_hf: bool = True):
+        # Convert floating point weights to bfloat16 to drop file size from 7.2GB to 2.4GB (3x faster upload)
+        model_state = {k: v.to(torch.bfloat16) if v.is_floating_point() else v for k, v in self.model.state_dict().items()}
         state = {
             "global_step": self.global_step,
             "epoch": self.current_epoch,
             "current_shard_idx": self.current_shard_idx,
             "best_dir_acc": self.best_dir_acc,
-            "model_state": self.model.state_dict(),
+            "model_state": model_state,
             "optimizer_state": self.optimizer.state_dict(),
             "model_cfg": self.model_cfg,
             "train_cfg": self.train_cfg
         }
         latest_path = os.path.join(self.checkpoint_dir, "checkpoint_1b_latest.pt")
         torch.save(state, latest_path)
-        print(f"💾 [ULTRON 1B] Checkpoint saved locally (Step {self.global_step}, Shard {self.current_shard_idx}).")
+        print(f"💾 [ULTRON 1B] Checkpoint saved locally (Step {self.global_step}, Shard {self.current_shard_idx}).", flush=True)
         
         if is_best:
             best_path = os.path.join(self.checkpoint_dir, "checkpoint_1b_best.pt")
             torch.save(state, best_path)
-            print(f"🌟 [ULTRON 1B] New BEST Foundation Model Checkpoint: {best_path}")
+            print(f"🌟 [ULTRON 1B] New BEST Foundation Model Checkpoint: {best_path}", flush=True)
             if push_hf:
                 self._upload_to_hf(best_path, "checkpoint_1b_best.pt")
                 

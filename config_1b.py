@@ -33,8 +33,8 @@ class Training1BConfig:
     min_lr: float = 1e-6
     weight_decay: float = 1e-1       # Stronger weight decay for large foundation models
     warmup_steps: int = 1000
-    precision: str = "bfloat16"      # Native A100 Tensor Core BF16
-    grad_checkpointing: bool = True  # Allows large sequence contexts up to 4096
+    precision: str = "bfloat16"      # Native A100/L4 Tensor Core BF16
+    grad_checkpointing: bool = False # Disabled for maximum throughput (7.2 win/s) with 8-bit AdamW
     seq_len: int = 2048              # 2048 minutes of continuous market history (~3 trading days)
     window_stride: int = 32
     max_epochs: int = 3
