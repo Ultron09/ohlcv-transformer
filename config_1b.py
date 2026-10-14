@@ -26,9 +26,9 @@ class Model1BConfig:
 
 @dataclass
 class Training1BConfig:
-    # Optimized for A100 80GB VRAM
-    batch_size: int = 64             # Physical batch size on A100 80GB
-    grad_accum_steps: int = 8        # Effective batch size = 64 * 8 = 512
+    # Optimized for L4 (24GB) and A100 (80GB)
+    batch_size: int = 8              # Physical batch size
+    grad_accum_steps: int = 16       # Effective batch size = 8 * 16 = 128
     learning_rate: float = 1.5e-4    # Foundation model base learning rate
     min_lr: float = 1e-6
     weight_decay: float = 1e-1       # Stronger weight decay for large foundation models

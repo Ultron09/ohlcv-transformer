@@ -235,14 +235,17 @@ class FinancialConformer1B(nn.Module):
             nn.Linear(cfg.d_model, cfg.d_model // 2),
             nn.SiLU(),
             nn.Linear(cfg.d_model // 2, cfg.num_horizons)
-        )
+        self.grad_checkpointing = getattr(cfg, "grad_checkpointing", True)
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         # x: [Batch, SeqLen=2048, InFeatures=8]
         tokens = self.tokenizer(x) # [Batch, 512, 2048]
         
         for block in self.blocks:
-            tokens = block(tokens)
+            if self.grad_checkpointing and self.training:
+                tokens = torch.utils.checkpoint.checkpoint(block, tokens, use_reentrant=False)
+            else:
+                tokens = block(tokens)
             
         tokens = self.final_norm(tokens)
         context = tokens[:, -1, :] # Final temporal causal token [Batch, 2048]
