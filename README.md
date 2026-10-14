@@ -1,8 +1,28 @@
+---
+language:
+- en
+license: mit
+library_name: pytorch
+tags:
+- time-series
+- financial-forecasting
+- ohlcv
+- conformer
+- transformer
+- convolution
+- market-prediction
+- finance
+datasets:
+- mito0o852/OHLCV-1m
+pipeline_tag: time-series-forecasting
+---
+
 # ⚡ ULTRON // Advanced OHLCV Convolutional Transformer
 
 Autonomous high-performance deep learning pipeline designed to train on the **90 GB `mito0o852/OHLCV-1m`** minute-level stock market dataset on Google Colab GPU instances without hitting storage quotas, RAM OOM, or session timeout limits.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ultron09/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
 
 ---
 
