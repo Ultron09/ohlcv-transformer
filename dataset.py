@@ -73,11 +73,14 @@ class StreamingShardManager:
                     continue
         return sorted(list(set(filtered)))
 
-    def stream_monthly_shards(self) -> Generator[ShardedOHLCVDataset, None, None]:
+    def stream_monthly_shards(self, start_shard_idx: int = 0) -> Generator[ShardedOHLCVDataset, None, None]:
         """
         Yields a ShardedOHLCVDataset for each month, cleaning up disk and RAM immediately after.
+        Supports resuming from start_shard_idx.
         """
-        for rel_path in self.parquet_files:
+        for idx, rel_path in enumerate(self.parquet_files):
+            if idx < start_shard_idx:
+                continue
             filename = os.path.basename(rel_path)
             local_path = os.path.join(self.cfg.cache_dir, filename)
             

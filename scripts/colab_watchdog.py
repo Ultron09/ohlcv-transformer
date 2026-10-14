@@ -10,20 +10,30 @@ import subprocess
 import time
 import os
 import sys
+import argparse
 from datetime import datetime
 
-SESSION_NAME = "ohlcv-2010-2025"
+parser = argparse.ArgumentParser(description="Colab Watchdog Daemon")
+parser.add_argument("--session", default="ohlcv-1b-a100", help="Colab session name")
+parser.add_argument("--log_path", default="/content/train_1b.log", help="Remote log path")
+parser.add_argument("--ckpt_name", default="checkpoint_1b_best.pt", help="Checkpoint filename")
+args, _ = parser.parse_known_args()
+
+SESSION_NAME = args.session
+REMOTE_LOG_PATH = args.log_path
+CKPT_NAME = args.ckpt_name
+
 LOCAL_DIR = "/home/ultron/projects/ohlcv-transformer"
-CHECKPOINT_DIR = os.path.join(LOCAL_DIR, "checkpoints")
-LOG_FILE = os.path.join(LOCAL_DIR, "watchdog.log")
+CHECKPOINT_DIR = os.path.join(LOCAL_DIR, "checkpoints_1b")
+LOG_FILE = os.path.join(LOCAL_DIR, f"watchdog_{SESSION_NAME}.log")
 
 os.makedirs(CHECKPOINT_DIR, exist_ok=True)
 
-REMOTE_PULSE_CODE = """
+REMOTE_PULSE_CODE = f"""
 import os, subprocess, sys
 # 1. Check if training python process is running
 ps_out = subprocess.check_output(["ps", "-ef"]).decode()
-is_training = "train.py" in ps_out
+is_training = "train_1b.py" in ps_out or "train.py" in ps_out
 
 # 2. Get disk space
 df_out = subprocess.check_output(["df", "-h", "/"]).decode().splitlines()[1].split()
@@ -31,12 +41,12 @@ disk_used, disk_avail = df_out[2], df_out[3]
 
 # 3. Read last 3 lines of train log
 log_lines = []
-if os.path.exists("/content/train_2010_2025.log"):
-    with open("/content/train_2010_2025.log", "r") as f:
+if os.path.exists("{REMOTE_LOG_PATH}"):
+    with open("{REMOTE_LOG_PATH}", "r") as f:
         log_lines = [line.strip() for line in f.readlines()[-4:] if line.strip()]
 
 status_str = "RUNNING" if is_training else "STOPPED"
-print(f"STATUS:{status_str}|DISK_AVAIL:{disk_avail}|LOG:" + " // ".join(log_lines[-2:] if log_lines else ["Initializing"]))
+print(f"STATUS:{{status_str}}|DISK_AVAIL:{{disk_avail}}|LOG:" + " // ".join(log_lines[-2:] if log_lines else ["Initializing"]))
 """
 
 def log(msg: str):
