@@ -235,6 +235,7 @@ class FinancialConformer1B(nn.Module):
             nn.Linear(cfg.d_model, cfg.d_model // 2),
             nn.SiLU(),
             nn.Linear(cfg.d_model // 2, cfg.num_horizons)
+        )
         self.grad_checkpointing = getattr(cfg, "grad_checkpointing", True)
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
