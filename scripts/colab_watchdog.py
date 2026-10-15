@@ -15,11 +15,13 @@ from datetime import datetime
 
 parser = argparse.ArgumentParser(description="Colab Watchdog Daemon")
 parser.add_argument("--session", default="ohlcv-1b-a100", help="Colab session name")
+parser.add_argument("--cli", default="colab", help="Colab CLI binary (colab or colab2)")
 parser.add_argument("--log_path", default="/content/train_1b.log", help="Remote log path")
 parser.add_argument("--ckpt_name", default="checkpoint_1b_best.pt", help="Checkpoint filename")
 args, _ = parser.parse_known_args()
 
 SESSION_NAME = args.session
+CLI_BIN = args.cli if args.cli != "colab" or "acc2" not in SESSION_NAME else "colab2"
 REMOTE_LOG_PATH = args.log_path
 CKPT_NAME = args.ckpt_name
 
@@ -71,7 +73,7 @@ def main():
         try:
             # Send keepalive pulse to remote Colab VM
             res = subprocess.run(
-                ["colab", "exec", "-s", SESSION_NAME, "--timeout", "45", "-f", pulse_script],
+                [CLI_BIN, "exec", "-s", SESSION_NAME, "--timeout", "45", "-f", pulse_script],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -87,9 +89,9 @@ def main():
                 if "STATUS:STOPPED" in out:
                     log("⚠️ Remote training process has finished or halted. Attempting final checkpoint pull...")
                     # Sync final checkpoints
-                    subprocess.run(["colab", "download", "/content/ohlcv-transformer/checkpoints/checkpoint_best.pt", 
+                    subprocess.run([CLI_BIN, "download", "/content/ohlcv-transformer/checkpoints/checkpoint_best.pt", 
                                     os.path.join(CHECKPOINT_DIR, "checkpoint_best.pt"), "-s", SESSION_NAME], timeout=60)
-                    subprocess.run(["colab", "download", "/content/train_2010_2025.log", 
+                    subprocess.run([CLI_BIN, "download", "/content/train_2010_2025.log", 
                                     os.path.join(LOCAL_DIR, "train_2010_2025.log"), "-s", SESSION_NAME], timeout=60)
                     log("✅ Final weights and logs secured to local disk.")
                     break
@@ -101,26 +103,36 @@ def main():
             consecutive_failures += 1
             log(f"⚠️ Pulse failed ({consecutive_failures}/5): {e}")
 
-        # Local checkpoint synchronization every 5 iterations (~5 minutes)
+        # Local telemetry and epoch checkpoint synchronization every 5 iterations (~5 minutes)
         if iteration % 5 == 0:
             try:
-                log("💾 Syncing remote checkpoints to local SSD...")
                 subprocess.run([
-                    "colab", "download",
-                    "/content/ohlcv-transformer/checkpoints/checkpoint_latest.pt",
-                    os.path.join(CHECKPOINT_DIR, "checkpoint_latest.pt"),
+                    CLI_BIN, "download",
+                    "/content/telemetry_1b.jsonl",
+                    os.path.join(LOCAL_DIR, "telemetry_1b.jsonl"),
                     "-s", SESSION_NAME
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
-                
-                subprocess.run([
-                    "colab", "download",
-                    "/content/ohlcv-transformer/checkpoints/checkpoint_best.pt",
-                    os.path.join(CHECKPOINT_DIR, "checkpoint_best.pt"),
-                    "-s", SESSION_NAME
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
-                log("✅ Checkpoints backed up locally.")
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+                log("💾 Telemetry synced to local NVMe.")
             except Exception as ex:
-                log(f"⚠️ Checkpoint sync failed: {ex}")
+                log(f"⚠️ Telemetry sync notice: {ex}")
+
+            # Check if epoch checkpoints exist and need syncing
+            for ep in [1, 2, 3]:
+                ep_filename = f"checkpoint_1b_epoch{ep}.pt"
+                local_ep_path = os.path.join(CHECKPOINT_DIR, ep_filename)
+                remote_ep_path = f"/content/ohlcv-transformer/checkpoints_1b/{ep_filename}"
+                if not os.path.exists(local_ep_path):
+                    try:
+                        res = subprocess.run([
+                            CLI_BIN, "download",
+                            remote_ep_path,
+                            local_ep_path,
+                            "-s", SESSION_NAME
+                        ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+                        if res.returncode == 0 and os.path.exists(local_ep_path):
+                            log(f"🏆 Successfully mirrored {ep_filename} to local NVMe ({os.path.getsize(local_ep_path)/(1024**3):.2f} GB)!")
+                    except Exception:
+                        pass
 
         # Sleep 60 seconds before next keepalive pulse
         time.sleep(60)
