@@ -228,7 +228,7 @@ class Trainer1B:
 
         data_cfg = DatasetConfig(
             start_year=2010,
-            end_year=2025,
+            end_year=2023,
             seq_len=self.train_cfg.seq_len,
             window_stride=self.train_cfg.window_stride,
             pred_horizons=self.train_cfg.pred_horizons
