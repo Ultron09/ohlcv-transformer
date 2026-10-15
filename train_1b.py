@@ -153,7 +153,7 @@ class Trainer1B:
         import threading
         threading.Thread(target=_worker, daemon=True).start()
 
-    def _save_checkpoint(self, is_best: bool = False, push_hf: bool = True):
+    def _save_checkpoint(self, is_best: bool = False, push_hf: bool = True, epoch_snapshot: int = None):
         # Convert floating point weights to bfloat16 to drop file size from 7.2GB to 2.4GB (3x faster upload)
         model_state = {k: v.to(torch.bfloat16) if v.is_floating_point() else v for k, v in self.model.state_dict().items()}
         state = {
@@ -176,6 +176,14 @@ class Trainer1B:
             print(f"🌟 [ULTRON 1B] New BEST Foundation Model Checkpoint: {best_path}", flush=True)
             if push_hf:
                 self._upload_to_hf(best_path, "checkpoint_1b_best.pt")
+
+        if epoch_snapshot is not None:
+            epoch_name = f"checkpoint_1b_epoch{epoch_snapshot}.pt"
+            epoch_path = os.path.join(self.checkpoint_dir, epoch_name)
+            torch.save(state, epoch_path)
+            print(f"🏆 [ULTRON 1B] Epoch {epoch_snapshot} Foundation Model Checkpoint Secured: {epoch_path}", flush=True)
+            if push_hf:
+                self._upload_to_hf(epoch_path, epoch_name)
                 
         if push_hf:
             self._upload_to_hf(latest_path, "checkpoint_1b_latest.pt")
@@ -330,9 +338,11 @@ class Trainer1B:
                 self._save_checkpoint(push_hf=True)
                 print(f"✅ [ULTRON 1B] Shard {shard_idx + 1}/{len(manager.parquet_files)} finished and backed up to Hugging Face Hub.")
 
-            # End of epoch reset
+            # End of epoch reset & permanent epoch checkpoint archive
+            epoch_completed = epoch + 1
+            print(f"\n🎉 [ULTRON 1B] Completed Foundation Epoch {epoch_completed}! Archiving dedicated checkpoint...", flush=True)
             self.current_shard_idx = 0
-            self._save_checkpoint(push_hf=True)
+            self._save_checkpoint(push_hf=True, epoch_snapshot=epoch_completed)
         print("\n✅ [ULTRON 1B] Foundation Model Training Complete. All weights secured.")
 
 if __name__ == "__main__":
