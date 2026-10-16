@@ -37,3 +37,7 @@ ohlcv_cache/
 .ipynb_checkpoints/
 watchdog.log
 train_2010_2025.log
+
+*.log
+watchdog*.log
+telemetry_1b.jsonl

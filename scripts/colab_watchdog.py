@@ -41,14 +41,25 @@ is_training = "train_1b.py" in ps_out or "train.py" in ps_out
 df_out = subprocess.check_output(["df", "-h", "/"]).decode().splitlines()[1].split()
 disk_used, disk_avail = df_out[2], df_out[3]
 
-# 3. Read last 3 lines of train log
+# 3. Read last lines of train log efficiently
 log_lines = []
 if os.path.exists("{REMOTE_LOG_PATH}"):
-    with open("{REMOTE_LOG_PATH}", "r") as f:
-        log_lines = [line.strip() for line in f.readlines()[-4:] if line.strip()]
+    sz = os.path.getsize("{REMOTE_LOG_PATH}")
+    with open("{REMOTE_LOG_PATH}", "rb") as f:
+        f.seek(max(0, sz - 8192))
+        lines = f.read().decode('utf-8', errors='ignore').splitlines()
+        log_lines = [l.strip() for l in lines if l.strip()]
+
+# 4. GPU stats
+gpu_info = "N/A"
+try:
+    gpu_out = subprocess.check_output(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu", "--format=csv,noheader,nounits"]).decode().strip()
+    gpu_info = gpu_out
+except:
+    pass
 
 status_str = "RUNNING" if is_training else "STOPPED"
-print(f"STATUS:{{status_str}}|DISK_AVAIL:{{disk_avail}}|LOG:" + " // ".join(log_lines[-2:] if log_lines else ["Initializing"]))
+print(f"STATUS:{{status_str}}|GPU:{{gpu_info}}|DISK_AVAIL:{{disk_avail}}|LOG:" + " // ".join(log_lines[-2:] if log_lines else ["Initializing"]))
 """
 
 def log(msg: str):
@@ -73,11 +84,11 @@ def main():
         try:
             # Send keepalive pulse to remote Colab VM
             res = subprocess.run(
-                [CLI_BIN, "exec", "-s", SESSION_NAME, "--timeout", "45", "-f", pulse_script],
+                [CLI_BIN, "exec", "-s", SESSION_NAME, "--timeout", "40", "-f", pulse_script],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=60
+                timeout=75
             )
             
             if res.returncode == 0:
@@ -111,7 +122,7 @@ def main():
                     "/content/telemetry_1b.jsonl",
                     os.path.join(LOCAL_DIR, "telemetry_1b.jsonl"),
                     "-s", SESSION_NAME
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
                 log("💾 Telemetry synced to local NVMe.")
             except Exception as ex:
                 log(f"⚠️ Telemetry sync notice: {ex}")
