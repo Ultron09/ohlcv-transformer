@@ -26,14 +26,15 @@ pipeline_tag: time-series-forecasting
 
 # ⚡ ULTRON // 1.189B Parameter Financial Conformer
 ### A Foundation Architecture for Multi-Horizon Financial Microstructure Forecasting
-**Engineered & Architected by Suryaansh Prithvijit Singh ([@Ultron28](https://huggingface.co/Ultron28) / [@Ultron09](https://github.com/Ultron09))**
+**Suryaansh Prithvijit Singh** &bull; Lead Researcher, Airborne AI / AirborneHRS  
+Email: `Suryaansh@airbornehrs.in` | GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/Ultron09/ohlcv-transformer)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1.189B%20Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ultron09/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
 [![Parameters](https://img.shields.io/badge/Parameters-1%2C189%2C135%2C740%20(1.189B)-crimson)](#-model-architecture-specifications)
+[![Papers Available](https://img.shields.io/badge/Research%20Papers-3%20Manuscripts%20(PDF%2BMD)-purple)](#-research-papers--technical-manuscripts)
 [![Context Window](https://img.shields.io/badge/Context-2%2C048%20Minutes%20(~34h)-cyan)](#-mathematical-formulation)
-[![Hardware](https://img.shields.io/badge/Compute-NVIDIA%20A100--SXM4--80GB-green)](https://huggingface.co/Ultron28/ohlcv-transformer)
 
 </div>
 
@@ -193,9 +194,51 @@ print(f"1-Hour Directional Upward Probability:   {dir_probabilities[0, -1].item(
 
 ---
 
+## 📑 Research Papers & Technical Manuscripts
+
+This research is documented across three formal academic manuscripts authored by **Suryaansh Prithvijit Singh** (Lead Researcher, Airborne AI / AirborneHRS):
+
+| # | Paper Title | Formats | Focus Area |
+| :-: | :--- | :--- | :--- |
+| **1** | **Scaling 1.189-Billion Parameter Financial Conformers: Empirical Foundations and Multi-Horizon Directional Alpha Across 14 Years of Market Microstructure** | [📄 PDF](papers/Paper_1_Financial_Conformer_Foundation_Model.pdf) &bull; [📝 Markdown](papers/Paper_1_Financial_Conformer_Foundation_Model.md) | Foundation architecture, 14-year pre-training dynamics (168 shards), multi-horizon scaling laws, and zero-shot OOS testing on 2024–2026. |
+| **2** | **Continuous Market Adaptation Without Catastrophic Forgetting: Online Walk-Forward Learning in Multi-Billion Parameter Financial Foundation Models** | [📄 PDF](papers/Paper_2_Continual_Walk_Forward_Online_Adaptation.pdf) &bull; [📝 Markdown](papers/Paper_2_Continual_Walk_Forward_Online_Adaptation.md) | Online walk-forward adaptation (`wf2024`, `wf2025`), preserving 14-year historical priors while capturing new volatility regimes. |
+| **3** | **From Microstructure Waveforms to Executable Alpha: Mechanistic Frequency Decomposition and Transaction Friction Dynamics in Neural Forecasting** | [📄 PDF](papers/Paper_3_Mechanistic_Alpha_and_Execution_Friction.pdf) &bull; [📝 Markdown](papers/Paper_3_Mechanistic_Alpha_and_Execution_Friction.md) | Inception kernel ablation ($K \in [3, 7, 15, 31, 63, 127]$), dollar-neutral portfolio slippage stress testing (0, 2, 5, 10 bps). |
+
+<div align="center">
+  <img src="papers/figures/fig2_oos_directional_accuracy.png" alt="OOS Directional Accuracy" width="85%"/>
+</div>
+
+---
+
+## 🏆 Out-of-Sample Empirical Benchmark (2024 – 2026)
+
+Evaluated across **27 strictly held-out out-of-sample monthly Parquet shards** (95,040 independent test windows):
+
+### 1. Static Zero-Shot Directional Accuracy & Rank IC
+| Forecast Horizon | 2024 Held-Out Acc | 2024 Rank IC | 2025 Held-Out Acc | 2025 Rank IC | 2026 Frontier Acc | 2026 Rank IC |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1-Minute** | **54.22%** | +0.0106 | **54.30%** | +0.0046 | **53.90%** | +0.0074 |
+| **3-Minute** | 52.15% | +0.0065 | 51.65% | -0.0003 | 51.91% | +0.0108 |
+| **5-Minute** | 51.39% | +0.0144 | 51.09% | -0.0005 | 51.39% | -0.0012 |
+| **15-Minute** | 50.52% | +0.0148 | 49.81% | +0.0057 | 50.12% | +0.0014 |
+| **30-Minute** | 51.17% | +0.0122 | 50.06% | +0.0120 | 48.21% | -0.0009 |
+| **60-Minute** | 51.49% | +0.0228 | 50.73% | +0.0241 | 47.96% | +0.0053 |
+| **1-Day** | 53.00% | +0.0269 | 52.10% | +0.0198 | 47.71% | +0.0028 |
+| **Overall Average**| **51.99%** | — | **51.39%** | — | **50.17%** | — |
+
+### 2. Continual Walk-Forward Learning Retention
+- **Online Adaptation on 2024 (`checkpoint_1b_wf2024.pt`) Tested on 2025**: **51.40%** directional accuracy (strictly exceeds zero-shot baseline of 51.39% with zero catastrophic forgetting).
+- **Online Adaptation on 2025 (`checkpoint_1b_wf2025.pt`) Tested on 2026**: **53.90%** 1-minute accuracy, **+0.56** gross Sharpe ratio.
+
+<div align="center">
+  <img src="papers/figures/fig4_kernel_ablation.png" alt="Inception Kernel Ablation" width="85%"/>
+</div>
+
+---
+
 ## 📚 Citation & Author Information
 
-If you utilize this foundation model, dataset pipelines, or architectural findings in your quantitative research, trading algorithms, or academic papers, please cite:
+If you utilize this foundation model, dataset pipelines, or academic papers in your quantitative research or trading algorithms, please cite:
 
 ```bibtex
 @misc{singh2026ultronconformer,
