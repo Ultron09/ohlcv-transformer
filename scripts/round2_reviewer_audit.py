@@ -822,25 +822,25 @@ def main():
     yms_2026 = [f"2026-{m:02d}" for m in range(1, 4)]
 
     print("\n📦 Step 1: Extracting Full-Length Contiguous Windows (with 1-Bar Delayed Targets)...", flush=True)
-    # In 2024/2025/2026, max_windows_per_ticker=200 covers the ENTIRE month (~185 32-minute windows per month)!
+    # Balanced 60 windows per ticker per shard yields ~10,800 contiguous windows per full year
     pre_dicts = {}
     for ym in pre2024_yms:
         p = ensure_shard(ym)
-        pre_dicts[ym] = load_full_shard_with_delayed_targets(p, stride=32, max_windows_per_ticker=200)
+        pre_dicts[ym] = load_full_shard_with_delayed_targets(p, stride=32, max_windows_per_ticker=60)
         print(f"   • Pre-2024 {ym}: {len(pre_dicts[ym]['windows'])} windows", flush=True)
 
     cohort_pre2024 = concat_cohorts([pre_dicts[ym] for ym in ["2020-03", "2022-06", "2023-12"]])
     cohort_train_baselines = concat_cohorts([pre_dicts[ym] for ym in pre2024_yms])
 
-    d24_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=200) for ym in yms_2024]
+    d24_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=60) for ym in yms_2024]
     cohort_2024 = concat_cohorts(d24_list)
     print(f"   • Full-Length 2024 (12 shards): {len(cohort_2024['windows'])} windows ({len(np.unique(cohort_2024['global_step_ids']))} contiguous steps/ticker)", flush=True)
 
-    d25_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=200) for ym in yms_2025]
+    d25_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=60) for ym in yms_2025]
     cohort_2025 = concat_cohorts(d25_list)
     print(f"   • Full-Length 2025 (12 shards): {len(cohort_2025['windows'])} windows ({len(np.unique(cohort_2025['global_step_ids']))} contiguous steps/ticker)", flush=True)
 
-    d26_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=200) for ym in yms_2026]
+    d26_list = [load_full_shard_with_delayed_targets(ensure_shard(ym), stride=32, max_windows_per_ticker=240) for ym in yms_2026]
     cohort_2026 = concat_cohorts(d26_list)
     print(f"   • Full-Length 2026 (3 shards):  {len(cohort_2026['windows'])} windows ({len(np.unique(cohort_2026['global_step_ids']))} contiguous steps/ticker)", flush=True)
 

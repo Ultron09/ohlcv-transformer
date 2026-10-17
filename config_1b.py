@@ -23,6 +23,7 @@ class Model1BConfig:
     use_revin: bool = True           # Reversible Instance Normalization
     num_horizons: int = 7            # Forecast horizons: [1m, 3m, 5m, 15m, 30m, 60m, 1d]
     mask_ratio: float = 0.15         # 15% masked candlestick pre-training
+    grad_checkpointing: bool = True
 
 @dataclass
 class Training1BConfig:
