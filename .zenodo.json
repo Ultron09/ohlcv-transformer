@@ -1,0 +1,40 @@
+{
+  "title": "Scaling 1.189-Billion Parameter Financial Conformers: Foundation Pre-Training, Online Walk-Forward Adaptation, and Mechanistic Execution Alpha Across 14 Years of Market Microstructure",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Singh, Suryaansh Prithvijit",
+      "affiliation": "Airborne AI / AirborneHRS"
+    }
+  ],
+  "description": "Three-paper empirical and mathematical research series on the 1,189,135,740-parameter (1.189B) Financial Conformer Foundation Model pre-trained across 14 calendar years (2010–2023; 168 monthly Parquet shards) of 1-minute equity market microstructure bars and evaluated across 95,040 out-of-sample test windows (2024–2026). Includes: (1) Paper 1: Foundation Architecture, Pre-Training Telemetry (855 logged steps, -15.2% variance contraction), and 27-Shard Out-of-Sample Alpha vs. Classical Baselines; (2) Paper 2: Online Walk-Forward Continual Adaptation (WF-2024, WF-2025) and Exact 308-Tensor Frobenius Norm Weight Drift Audit (0.5439% global drift, 0.999920 cosine similarity); and (3) Paper 3: 7-Horizon Mechanistic Receptive-Field Kernel Ablation and Strictly Causal Chronological Execution Backtest with Rolling Confidence Hurdles.",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "keywords": [
+    "Financial Foundation Models",
+    "Conformer Architecture",
+    "Market Microstructure",
+    "Quantitative Finance",
+    "Continual Learning",
+    "Walk-Forward Optimization",
+    "Mechanistic Interpretability",
+    "Grouped Query Attention",
+    "Reversible Instance Normalization",
+    "High-Frequency Time Series"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/Ultron09/ohlcv-transformer",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "scheme": "url",
+      "identifier": "https://huggingface.co/Ultron28/ohlcv-transformer",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
+  ]
+}
