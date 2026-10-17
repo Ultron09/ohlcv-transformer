@@ -127,8 +127,8 @@ Permanent weight archives are versioned on Hugging Face ([`Ultron28/ohlcv-transf
 | :--- | :--- | :--- | :--- |
 | **`checkpoint_1b_epoch1.pt`** | **4.79 GB** | ✅ **Archived & Verified** | Full Epoch 1 Milestone (Steps 1–5,010 across 168 shards) |
 | **`checkpoint_1b_epoch2.pt`** | **4.79 GB** | ✅ **Archived & Verified** | Full Epoch 2 Milestone (Steps 5,010–10,100 across 168 shards) |
-| **`checkpoint_1b_epoch3.pt`** | **4.79 GB** | 🚀 **In-Flight Final** | Final Foundation Epoch (Steps 10,100–15,200+) |
-| **`checkpoint_1b_latest.pt`** | **4.79 GB** | ⚡ **Rolling Live** | Auto-synchronized every 100 optimizer steps |
+| **`checkpoint_1b_epoch3.pt`** | **4.47 GB** | ✅ **Archived & Verified** | Full Foundation Pass Complete (Steps 10,100–15,030 across 168 shards) |
+| **`checkpoint_1b_latest.pt`** | **4.47 GB** | ⚡ **Rolling Live** | Terminal foundation checkpoint weights |
 
 ---
 
