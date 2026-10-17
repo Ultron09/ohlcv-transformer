@@ -9,6 +9,8 @@ Compiles the 3 verified research papers into multi-page publication-grade PDFs w
 """
 import os
 import sys
+from reportlab import rl_config
+rl_config.useA85 = 0
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -39,6 +41,10 @@ class NumberedCanvas(canvas.Canvas):
 
     def draw_page_decorations(self, page_count):
         self.saveState()
+        self.setTitle(getattr(self, "doc_title", "Airborne AI Research Paper"))
+        self.setAuthor("Suryaansh Prithvijit Singh")
+        self.setSubject("Quantitative Finance & Billion-Parameter Financial Foundation Models")
+        self.setCreator("Airborne AI / AirborneHRS Research")
         self.setFont("Times-Roman", 8.5)
         self.setFillColor(colors.HexColor("#475569"))
 
@@ -260,6 +266,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
 
     def _set_header(canvas, doc):
         canvas.running_header = running_header
+        canvas.doc_title = title
 
     doc.build(story, canvasmaker=NumberedCanvas, onFirstPage=_set_header, onLaterPages=_set_header)
     print(f"✅ Compiled PDF: {filename} ({os.path.getsize(filename)/1e3:.1f} KB)")
