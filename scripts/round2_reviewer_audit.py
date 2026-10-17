@@ -58,7 +58,7 @@ from torch.utils.data import TensorDataset, DataLoader
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config_1b import Model1BConfig
 from model_1b import FinancialConformer1B
-from features import compute_ohlcv_features
+from features import compute_stationary_features
 
 HORIZON_BARS = [1, 3, 5, 15, 30, 60, 390]
 HORIZON_NAMES = ["1m", "3m", "5m", "15m", "30m", "60m", "1d"]
@@ -182,13 +182,8 @@ def load_full_shard_with_delayed_targets(
         if time_cols:
             tdf = tdf.sort_values(time_cols[0])
 
-        o = tdf[col_map["open"]].to_numpy(dtype=np.float64)
-        h = tdf[col_map["high"]].to_numpy(dtype=np.float64)
-        l = tdf[col_map["low"]].to_numpy(dtype=np.float64)
         c = tdf[col_map["close"]].to_numpy(dtype=np.float64)
-        v = tdf[col_map["volume"]].to_numpy(dtype=np.float64)
-
-        feats = compute_ohlcv_features(o, h, l, c, v)
+        feats, _ = compute_stationary_features(tdf, pred_horizons=[1])
         n_bars = len(c)
         max_start = n_bars - seq_len - max_h - 2
         if max_start <= 0:
