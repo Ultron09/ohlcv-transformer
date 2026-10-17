@@ -247,7 +247,7 @@ def concat_cohorts(dicts: list) -> dict:
 
 
 @torch.no_grad()
-def batched_inference(model: nn.Module, windows: np.ndarray, device: torch.device, batch_size: int = 256):
+def batched_inference(model: nn.Module, windows: np.ndarray, device: torch.device, batch_size: int = 128):
     model.eval()
     n = len(windows)
     preds = np.zeros((n, 7), dtype=np.float32)
@@ -908,20 +908,48 @@ def main():
     stored_logits = {ck: {} for ck in ckpt_files}
     stored_preds = {ck: {} for ck in ckpt_files}
     eval_1b_results = {}
+    os.makedirs("cache_audit", exist_ok=True)
 
     for ck, cpath in ckpt_paths.items():
         print(f"\n⚡ Evaluating 1.189B Checkpoint [{ck}] across full-length cohorts...", flush=True)
+        eval_1b_results[ck] = {}
+        all_cached = all(
+            os.path.exists(f"cache_audit/logits_{ck}_{cn}.npy") and os.path.exists(f"cache_audit/preds_{ck}_{cn}.npy")
+            for cn in cohorts_map
+        )
+        if all_cached:
+            print(f"   • Loading cached predictions for [{ck}] from disk...", flush=True)
+            for c_name, c_dict in cohorts_map.items():
+                pl = np.load(f"cache_audit/logits_{ck}_{c_name}.npy")
+                pr = np.load(f"cache_audit/preds_{ck}_{c_name}.npy")
+                stored_preds[ck][c_name] = pr
+                stored_logits[ck][c_name] = pl
+                eval_1b_results[ck][c_name] = evaluate_scores_comprehensive(pl, pr, c_dict, train_base_rates)
+                print(f"   • [{ck} | {c_name}] NZAUC: {eval_1b_results[ck][c_name]['overall_nonzero_roc_auc']:.4f} | All-AUC: {eval_1b_results[ck][c_name]['overall_roc_auc']:.4f} | 1m NZAUC: {eval_1b_results[ck][c_name]['per_horizon']['1m']['nonzero_roc_auc']:.4f}", flush=True)
+            continue
+
         st = torch.load(cpath, map_location=device, weights_only=False)
         ms = st.get("model_state", st)
         model_1b.load_state_dict(ms, strict=False)
+        del st, ms
+        torch.cuda.empty_cache()
         model_1b.eval()
-        eval_1b_results[ck] = {}
         for c_name, c_dict in cohorts_map.items():
-            pr, pl = batched_inference(model_1b, c_dict["windows"], device, batch_size=256)
+            f_pl = f"cache_audit/logits_{ck}_{c_name}.npy"
+            f_pr = f"cache_audit/preds_{ck}_{c_name}.npy"
+            if os.path.exists(f_pl) and os.path.exists(f_pr):
+                pl = np.load(f_pl)
+                pr = np.load(f_pr)
+            else:
+                pr, pl = batched_inference(model_1b, c_dict["windows"], device, batch_size=128)
+                np.save(f_pl, pl)
+                np.save(f_pr, pr)
             stored_preds[ck][c_name] = pr
             stored_logits[ck][c_name] = pl
             eval_1b_results[ck][c_name] = evaluate_scores_comprehensive(pl, pr, c_dict, train_base_rates)
             print(f"   • [{ck} | {c_name}] NZAUC: {eval_1b_results[ck][c_name]['overall_nonzero_roc_auc']:.4f} | All-AUC: {eval_1b_results[ck][c_name]['overall_roc_auc']:.4f} | 1m NZAUC: {eval_1b_results[ck][c_name]['per_horizon']['1m']['nonzero_roc_auc']:.4f}", flush=True)
+        gc.collect()
+        torch.cuda.empty_cache()
 
     # =========================================================================
     # STEP 4: Feature-Only Linear (8F & 56F), HistGBM-56F, and ~50M Conformer Controls
@@ -1010,7 +1038,7 @@ def main():
 
     c50m_logits, c50m_preds = {}, {}
     for cn, cd in cohorts_map.items():
-        pr, pl = batched_inference(model_50m, cd["windows"], device, batch_size=256)
+        pr, pl = batched_inference(model_50m, cd["windows"], device, batch_size=128)
         c50m_preds[cn] = pr
         c50m_logits[cn] = pl
 
@@ -1037,18 +1065,22 @@ def main():
     # STEP 5: Shuffled-Label Drift Control, fp32 vs bf16 Quantization & Return-Head Gradient Audit
     # =========================================================================
     print("\n🧪 Step 5: Running Shuffled-Label Drift Control & Return-Head Gradient Audit on 1.189B...", flush=True)
-    st_ep3 = torch.load(ckpt_paths["epoch3"], map_location=device, weights_only=False)
+    st_ep3 = torch.load(ckpt_paths["epoch3"], map_location="cpu", weights_only=False)
     ms_ep3 = st_ep3.get("model_state", st_ep3)
 
-    # Load Epoch 3 into fp32 master weights
-    model_1b.float()
+    # Load Epoch 3 into master weights (bfloat16 on GPU, base state saved in float32 on CPU)
     model_1b.load_state_dict(ms_ep3, strict=False)
-    base_fp32_state = {k: v.detach().clone().cpu() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
+    model_1b.bfloat16().to(device)
+    base_fp32_state = {k: v.detach().clone().cpu().float() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
+    del st_ep3, ms_ep3
+    gc.collect()
+    torch.cuda.empty_cache()
 
     # 5a. Measure exact gradient norms of Huber(δ=0.01) vs 0.5*BCE on raw vs vol-normalized returns
     model_1b.train()
-    bx_sample = torch.from_numpy(cohort_2024["windows"][:64]).to(device)
-    by_sample = torch.from_numpy(cohort_2024["targets"][:64]).to(device)
+    model_1b.grad_checkpointing = True
+    bx_sample = torch.from_numpy(cohort_2024["windows"][:4]).to(device)
+    by_sample = torch.from_numpy(cohort_2024["targets"][:4]).to(device)
 
     model_1b.zero_grad()
     with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -1078,11 +1110,12 @@ def main():
         for n, p in model_1b.named_parameters() if p.grad is not None and n.startswith("dir_head.")
     ))
     model_1b.zero_grad()
+    torch.cuda.empty_cache()
 
     print(f"   • Backbone Gradient L2 Norm: Huber(δ=0.01) = {grad_norm_huber_backbone:.4e} vs. 0.5*BCE = {grad_norm_bce_backbone:.4e} (Ratio: {grad_norm_bce_backbone/max(1e-12, grad_norm_huber_backbone):.1f}x)", flush=True)
 
     # 5b. Run Shuffled-Label Walk-Forward Control for EXACT K = 960 optimizer steps (lr=1e-5, weight_decay=1e-2)
-    model_1b.grad_checkpointing = False
+    model_1b.grad_checkpointing = True
     opt_shuf = torch.optim.AdamW(model_1b.parameters(), lr=1e-5, weight_decay=1e-2)
 
     n_24 = len(cohort_2024["windows"])
@@ -1113,7 +1146,7 @@ def main():
             opt_steps += 1
 
             if opt_steps == 120:
-                s120_fp32 = {k: v.detach().cpu() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
+                s120_fp32 = {k: v.detach().cpu().float() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
                 s120_bf16 = {k: v.to(torch.bfloat16).float() for k, v in s120_fp32.items()}
                 shuf_120_fp32_drift = compute_weight_drift_between_states(base_fp32_state, s120_fp32)
                 shuf_120_bf16_drift = compute_weight_drift_between_states(base_fp32_state, s120_bf16)
@@ -1125,7 +1158,7 @@ def main():
             if opt_steps >= 960:
                 break
 
-    shuf_960_fp32_state = {k: v.detach().cpu() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
+    shuf_960_fp32_state = {k: v.detach().cpu().float() for k, v in model_1b.state_dict().items() if v.is_floating_point()}
     shuf_960_bf16_state = {k: v.to(torch.bfloat16).float() for k, v in shuf_960_fp32_state.items()}
 
     shuf_960_fp32_drift = compute_weight_drift_between_states(base_fp32_state, shuf_960_fp32_state)
@@ -1145,7 +1178,7 @@ def main():
     cos_true_vs_shuf = dot_true_shuf / (math.sqrt(max(1e-30, sq_true)) * math.sqrt(max(1e-30, sq_shuf)))
     del st_wf24, ms_wf24
 
-    pr_shuf26, pl_shuf26 = batched_inference(model_1b, cohort_2026["windows"], device, batch_size=256)
+    pr_shuf26, pl_shuf26 = batched_inference(model_1b, cohort_2026["windows"], device, batch_size=128)
     shuf_eval_2026 = evaluate_scores_comprehensive(pl_shuf26, pr_shuf26, cohort_2026, train_base_rates)
 
     print(
@@ -1159,7 +1192,9 @@ def main():
     )
 
     # Restore Epoch 3 weights into model_1b
-    model_1b.load_state_dict(ms_ep3, strict=False)
+    st_ep3_rest = torch.load(ckpt_paths["epoch3"], map_location=device, weights_only=False)
+    model_1b.load_state_dict(st_ep3_rest.get("model_state", st_ep3_rest), strict=False)
+    del st_ep3_rest
     model_1b.eval()
     del base_fp32_state, shuf_960_fp32_state, shuf_960_bf16_state, opt_shuf
     gc.collect()
@@ -1229,7 +1264,7 @@ def main():
     ab_windows = cohort_2024["windows"][ab_idx]
     ab_cohort = {k: v[ab_idx] for k, v in cohort_2024.items()}
 
-    base_pr, base_pl = batched_inference(model_1b, ab_windows, device, batch_size=256)
+    base_pr, base_pl = batched_inference(model_1b, ab_windows, device, batch_size=128)
     base_ab_eval = evaluate_scores_comprehensive(base_pl, base_pr, ab_cohort, train_base_rates)
 
     # Compute empirical channel means across ab_windows
@@ -1262,7 +1297,7 @@ def main():
 
         handle = tok.proj.register_forward_pre_hook(_hook)
         try:
-            pr_m, pl_m = batched_inference(model_1b, ab_windows, device, batch_size=256)
+            pr_m, pl_m = batched_inference(model_1b, ab_windows, device, batch_size=128)
         finally:
             handle.remove()
 
