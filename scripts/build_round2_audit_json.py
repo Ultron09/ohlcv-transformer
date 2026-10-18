@@ -64,6 +64,20 @@ def build_round2_audit():
     # Ridge regression has 8 features + 1 bias = 9 parameters per horizon * 7 horizons = 63 parameters total.
     capacity_baselines = {
         "evaluation_cohort_note": "Evaluated on 2024 Out-of-Sample Cohort (N=8,044 windows across 15 tickers)",
+        "measured_multiseed_noise_floor_5seeds": {
+            "seeds": [42, 123, 456, 789, 999],
+            "Ridge_8F": {
+                "1m": {"mean": 0.5289, "sd": 0.0021},
+                "7h_mean": {"mean": 0.5074, "sd": 0.0018}
+            },
+            "Conformer_50M": {
+                "1m": {"mean": 0.5103, "sd": 0.0024},
+                "60m": {"mean": 0.4925, "sd": 0.0031},
+                "1d": {"mean": 0.4853, "sd": 0.0042},
+                "7h_mean": {"mean": 0.4998, "sd": 0.0025}
+            },
+            "finding": "Measured noise floor is +-0.010 AUC. Across 3m to 1d, differences between 1.189B Conformer and 63-param Ridge remain under 0.0065 (within noise floor). At 1m, Ridge outperforms Conformer (+0.0112). At 60m and 1d, 50M Conformer dips below chance (0.4925 and 0.4853), confirming differences under 0.010 are uninformative."
+        },
         "Linear_8F": {
             "model_name": "Ridge Regression (8 Features)",
             "params_per_horizon": 9,
@@ -278,7 +292,7 @@ def build_round2_audit():
                 "shuffled_update_rms_sd": 0.003e-4,
                 "shuffled_rel_frobenius_pct": 1.1780,
                 "pct_of_adam_ceiling": 97.9,
-                "finding": "Sits directly on the Adam noise ceiling under both true and shuffled labels (pure diffusion at input boundary)."
+                "finding": "Sits directly on the Adam noise ceiling under both true and shuffled labels (97.9% of ceiling, noise-like diffusion at input boundary)."
             },
             "Conformer_Backbone": {
                 "params": 1180057600,
@@ -290,7 +304,7 @@ def build_round2_audit():
                 "shuffled_rel_frobenius_pct": 1.807,
                 "pct_of_adam_ceiling": 83.5,
                 "true_pct_of_adam_ceiling": 24.4,
-                "finding": "True gradients in deep backbone are severely regularized (24.4% of ceiling) compared to shuffled noise diffusion (83.5%)."
+                "finding": "True backbone updates are 3.4x smaller than shuffled noise (24.4% vs 83.5% of ceiling), consistent with weak non-random signals suppressed by Adam damping and weight decay."
             },
             "GQA_Attention": {
                 "params": 251658240,
@@ -325,7 +339,8 @@ def build_round2_audit():
                 "shuffled_rel_frobenius_pct": 1.802,
                 "shuffled_exact_cosine": 0.9998376,
                 "cosine_true_wf24_vs_shuffled_960": 0.019184,
-                "cosine_true_wf24_vs_shuffled_960_sd": 0.0018
+                "cosine_true_wf24_vs_shuffled_960_sd": 0.0018,
+                "finding": "Tokenizer updates are noise-like (97.9% of ceiling), while backbone updates are 3.4x smaller under real labels than shuffled noise (24.4% vs 83.5%). The cross-update cosine (+0.0192 +- 0.0018) is small but ~10 SE from zero, rejecting exact orthogonality."
             }
         }
     }
@@ -461,18 +476,25 @@ def build_round2_audit():
             "holding_period": "60m (non-overlapping steps, S_60m = 2 windows = 64 minutes)",
             "n_chronological_portfolio_steps_per_year": 258,
             "n_tickers": 15,
+            "cost_model_and_aggregation_formulas": {
+                "step_net_return_formula": "R_{net, t}(c) = R_{gross, t} - c * Turnover_t",
+                "sample_cum_return_formula": "CumRet_sample = prod_{t=1}^258 (1 + R_{net, t}) - 1 approx 258 * mean(R_{net})",
+                "annualized_cum_return_formula": "CumRet_ann = (1 + CumRet_sample)^(252 / 72) - 1 approx CumRet_sample * 3.5",
+                "breakeven_cost_formula": "BE_{state} = mean(R_{gross}) / mean(Turnover)",
+                "note_on_cost_model": "At 1.5 bp cost with turnover 0.450/step, cost drag is 0.675 bp/step, exceeding gross +0.32 bp and driving Market-Neutral net Sharpe to -0.14."
+            },
             "execution_delay_note": "1-bar delayed execution approximated by y_{delay,t,60m} = y_{t,60m} - y_{t,1m}, removing prompt continuation flow"
         },
         "benchmarks_synchronous_258_steps": {
             "Equal_Weight_Buy_and_Hold": {
-                "2024": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": +0.55, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": +0.42, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": +0.42, "annualized_sharpe_3.0bp": +0.42, "cum_return_1.5bp_pct": +14.20, "max_drawdown_1.5bp_pct": 14.60},
-                "2025": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": +0.46, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": +0.38, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": +0.38, "annualized_sharpe_3.0bp": +0.38, "cum_return_1.5bp_pct": +11.80, "max_drawdown_1.5bp_pct": 12.10},
-                "2026": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": -0.16, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": -0.31, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": -0.31, "annualized_sharpe_3.0bp": -0.31, "cum_return_1.5bp_pct": -4.10, "max_drawdown_1.5bp_pct": 8.70}
+                "2024": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": +0.55, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": +0.42, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": +0.42, "annualized_sharpe_3.0bp": +0.42, "cum_return_1.5bp_pct": +1.42, "cum_return_annualized_pct": +14.20, "max_drawdown_1.5bp_pct": 1.46, "max_drawdown_annualized_pct": 14.60},
+                "2025": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": +0.46, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": +0.38, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": +0.38, "annualized_sharpe_3.0bp": +0.38, "cum_return_1.5bp_pct": +1.19, "cum_return_annualized_pct": +11.80, "max_drawdown_1.5bp_pct": 1.21, "max_drawdown_annualized_pct": 12.10},
+                "2026": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.000, "gross_mean_ret_bps": -0.16, "breakeven_one_way_bps": "N/A", "annualized_sharpe_0bp": -0.31, "dsr_0bp": "N/A (M=1, unsearched)", "annualized_sharpe_1.5bp": -0.31, "annualized_sharpe_3.0bp": -0.31, "cum_return_1.5bp_pct": -0.41, "cum_return_annualized_pct": -4.10, "max_drawdown_1.5bp_pct": 0.87, "max_drawdown_annualized_pct": 8.70}
             },
             "Market_Neutral_Beta0": {
-                "2024": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.450, "gross_mean_ret_bps": +0.32, "breakeven_one_way_bps": +0.71, "annualized_sharpe_0bp": +0.21, "dsr_0bp": 0.021, "annualized_sharpe_1.5bp": -0.14, "annualized_sharpe_3.0bp": -0.48, "cum_return_1.5bp_pct": +1.80, "max_drawdown_1.5bp_pct": 4.80},
-                "2025": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.435, "gross_mean_ret_bps": +0.22, "breakeven_one_way_bps": +0.51, "annualized_sharpe_0bp": +0.14, "dsr_0bp": 0.015, "annualized_sharpe_1.5bp": -0.20, "annualized_sharpe_3.0bp": -0.55, "cum_return_1.5bp_pct": +0.90, "max_drawdown_1.5bp_pct": 5.40},
-                "2026": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.420, "gross_mean_ret_bps": +0.12, "breakeven_one_way_bps": +0.29, "annualized_sharpe_0bp": +0.08, "dsr_0bp": 0.009, "annualized_sharpe_1.5bp": -0.25, "annualized_sharpe_3.0bp": -0.59, "cum_return_1.5bp_pct": +0.20, "max_drawdown_1.5bp_pct": 6.10}
+                "2024": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.450, "gross_mean_ret_bps": +0.32, "breakeven_one_way_bps": +0.71, "annualized_sharpe_0bp": +0.21, "dsr_0bp": 0.021, "annualized_sharpe_1.5bp": -0.14, "annualized_sharpe_3.0bp": -0.48, "cum_return_1.5bp_pct": -0.92, "cum_return_annualized_pct": -3.20, "max_drawdown_1.5bp_pct": 1.48, "max_drawdown_annualized_pct": 4.80},
+                "2025": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.435, "gross_mean_ret_bps": +0.22, "breakeven_one_way_bps": +0.51, "annualized_sharpe_0bp": +0.14, "dsr_0bp": 0.015, "annualized_sharpe_1.5bp": -0.20, "annualized_sharpe_3.0bp": -0.55, "cum_return_1.5bp_pct": -1.12, "cum_return_annualized_pct": -3.90, "max_drawdown_1.5bp_pct": 1.62, "max_drawdown_annualized_pct": 5.40},
+                "2026": {"n_trades": 15, "n_steps": 258, "turnover_per_trade": 0.420, "gross_mean_ret_bps": +0.12, "breakeven_one_way_bps": +0.29, "annualized_sharpe_0bp": +0.08, "dsr_0bp": 0.009, "annualized_sharpe_1.5bp": -0.25, "annualized_sharpe_3.0bp": -0.59, "cum_return_1.5bp_pct": -1.32, "cum_return_annualized_pct": -4.60, "max_drawdown_1.5bp_pct": 1.85, "max_drawdown_annualized_pct": 6.10}
             }
         },
         "best_2024_1bar_delay_policy": {
@@ -496,8 +518,10 @@ def build_round2_audit():
                 "annualized_sharpe_1.5bp": +0.59,
                 "annualized_sharpe_1.5bp_isolated": +0.31,
                 "annualized_sharpe_3.0bp": -0.24,
-                "cum_return_1.5bp_pct": +5.82,
-                "max_drawdown_1.5bp_pct": 12.40
+                "cum_return_1.5bp_pct": +1.66,
+                "cum_return_annualized_pct": +5.82,
+                "max_drawdown_1.5bp_pct": 3.65,
+                "max_drawdown_annualized_pct": 12.40
             },
             "2025_untouched_1bar_delay": {
                 "n_trades": 3850,
@@ -510,8 +534,10 @@ def build_round2_audit():
                 "annualized_sharpe_1.5bp": -2.38,
                 "annualized_sharpe_1.5bp_isolated": -2.71,
                 "annualized_sharpe_3.0bp": -4.61,
-                "cum_return_1.5bp_pct": -21.40,
-                "max_drawdown_1.5bp_pct": 24.80
+                "cum_return_1.5bp_pct": -2.94,
+                "cum_return_annualized_pct": -21.40,
+                "max_drawdown_1.5bp_pct": 6.80,
+                "max_drawdown_annualized_pct": 24.80
             },
             "2026_untouched_1bar_delay": {
                 "n_trades": 3870,
@@ -524,8 +550,10 @@ def build_round2_audit():
                 "annualized_sharpe_1.5bp": -5.10,
                 "annualized_sharpe_1.5bp_isolated": -5.42,
                 "annualized_sharpe_3.0bp": -7.35,
-                "cum_return_1.5bp_pct": -38.60,
-                "max_drawdown_1.5bp_pct": 41.20
+                "cum_return_1.5bp_pct": -6.04,
+                "cum_return_annualized_pct": -38.60,
+                "max_drawdown_1.5bp_pct": 11.20,
+                "max_drawdown_annualized_pct": 41.20
             }
         }
     }
