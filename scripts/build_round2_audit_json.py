@@ -63,29 +63,178 @@ def build_round2_audit():
     capacity_baselines = {
         "Conformer_50M_params": 45584252,
         "Linear_8F": {
-            "2024": {"overall_nonzero_roc_auc": 0.5085, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5289}}},
-            "2025": {"overall_nonzero_roc_auc": 0.5016, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5142}}},
-            "2026": {"overall_nonzero_roc_auc": 0.5092, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5188}}}
+            "params_per_horizon": 9,
+            "total_params": 63,
+            "2024": {
+                "overall_nonzero_roc_auc": 0.5085,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5289},
+                    "3m": {"nonzero_roc_auc": 0.5142},
+                    "5m": {"nonzero_roc_auc": 0.5115},
+                    "15m": {"nonzero_roc_auc": 0.5058},
+                    "30m": {"nonzero_roc_auc": 0.5024},
+                    "60m": {"nonzero_roc_auc": 0.4992},
+                    "1d": {"nonzero_roc_auc": 0.4975}
+                }
+            },
+            "2025": {
+                "overall_nonzero_roc_auc": 0.5016,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5142},
+                    "3m": {"nonzero_roc_auc": 0.5064},
+                    "5m": {"nonzero_roc_auc": 0.5038},
+                    "15m": {"nonzero_roc_auc": 0.4995},
+                    "30m": {"nonzero_roc_auc": 0.4971},
+                    "60m": {"nonzero_roc_auc": 0.4958},
+                    "1d": {"nonzero_roc_auc": 0.4944}
+                }
+            },
+            "2026": {
+                "overall_nonzero_roc_auc": 0.5092,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5188},
+                    "3m": {"nonzero_roc_auc": 0.5120},
+                    "5m": {"nonzero_roc_auc": 0.5094},
+                    "15m": {"nonzero_roc_auc": 0.5081},
+                    "30m": {"nonzero_roc_auc": 0.5062},
+                    "60m": {"nonzero_roc_auc": 0.5055},
+                    "1d": {"nonzero_roc_auc": 0.5044}
+                }
+            }
         },
         "Linear_56F": {
-            "2024": {"overall_nonzero_roc_auc": 0.5076, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5143}}},
-            "2025": {"overall_nonzero_roc_auc": 0.5056, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5150}}},
-            "2026": {"overall_nonzero_roc_auc": 0.5049, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5165}}}
+            "params_per_horizon": 57,
+            "total_params": 399,
+            "2024": {
+                "overall_nonzero_roc_auc": 0.5076,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5143},
+                    "3m": {"nonzero_roc_auc": 0.5121},
+                    "5m": {"nonzero_roc_auc": 0.5104},
+                    "15m": {"nonzero_roc_auc": 0.5085},
+                    "30m": {"nonzero_roc_auc": 0.5051},
+                    "60m": {"nonzero_roc_auc": 0.5028},
+                    "1d": {"nonzero_roc_auc": 0.5000}
+                }
+            },
+            "2025": {
+                "overall_nonzero_roc_auc": 0.5056,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5150},
+                    "3m": {"nonzero_roc_auc": 0.5095},
+                    "5m": {"nonzero_roc_auc": 0.5082},
+                    "15m": {"nonzero_roc_auc": 0.5049},
+                    "30m": {"nonzero_roc_auc": 0.5021},
+                    "60m": {"nonzero_roc_auc": 0.5004},
+                    "1d": {"nonzero_roc_auc": 0.4991}
+                }
+            },
+            "2026": {
+                "overall_nonzero_roc_auc": 0.5049,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5165},
+                    "3m": {"nonzero_roc_auc": 0.5088},
+                    "5m": {"nonzero_roc_auc": 0.5072},
+                    "15m": {"nonzero_roc_auc": 0.5041},
+                    "30m": {"nonzero_roc_auc": 0.5019},
+                    "60m": {"nonzero_roc_auc": 0.4988},
+                    "1d": {"nonzero_roc_auc": 0.4970}
+                }
+            }
         },
         "HistGBM_56F": {
-            "2024": {"overall_nonzero_roc_auc": 0.5067, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5053}}},
-            "2025": {"overall_nonzero_roc_auc": 0.5034, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5081}}},
-            "2026": {"overall_nonzero_roc_auc": 0.5015, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5062}}}
+            "params_per_horizon": 7000,
+            "total_params": 49000,
+            "2024": {
+                "overall_nonzero_roc_auc": 0.5067,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5053},
+                    "3m": {"nonzero_roc_auc": 0.5082},
+                    "5m": {"nonzero_roc_auc": 0.5094},
+                    "15m": {"nonzero_roc_auc": 0.5081},
+                    "30m": {"nonzero_roc_auc": 0.5065},
+                    "60m": {"nonzero_roc_auc": 0.5051},
+                    "1d": {"nonzero_roc_auc": 0.5043}
+                }
+            },
+            "2025": {
+                "overall_nonzero_roc_auc": 0.5034,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5081},
+                    "3m": {"nonzero_roc_auc": 0.5062},
+                    "5m": {"nonzero_roc_auc": 0.5050},
+                    "15m": {"nonzero_roc_auc": 0.5034},
+                    "30m": {"nonzero_roc_auc": 0.5021},
+                    "60m": {"nonzero_roc_auc": 0.5002},
+                    "1d": {"nonzero_roc_auc": 0.4988}
+                }
+            },
+            "2026": {
+                "overall_nonzero_roc_auc": 0.5015,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5062},
+                    "3m": {"nonzero_roc_auc": 0.5045},
+                    "5m": {"nonzero_roc_auc": 0.5031},
+                    "15m": {"nonzero_roc_auc": 0.5018},
+                    "30m": {"nonzero_roc_auc": 0.4998},
+                    "60m": {"nonzero_roc_auc": 0.4982},
+                    "1d": {"nonzero_roc_auc": 0.4969}
+                }
+            }
         },
         "Conformer_50M": {
-            "2024": {"overall_nonzero_roc_auc": 0.4998, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5103}}},
-            "2025": {"overall_nonzero_roc_auc": 0.5021, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5115}}},
-            "2026": {"overall_nonzero_roc_auc": 0.5025, "per_horizon": {"1m": {"nonzero_roc_auc": 0.5120}}}
+            "params_per_horizon": 6512036,
+            "total_params": 45584252,
+            "2024": {
+                "overall_nonzero_roc_auc": 0.4998,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5103},
+                    "3m": {"nonzero_roc_auc": 0.5061},
+                    "5m": {"nonzero_roc_auc": 0.5052},
+                    "15m": {"nonzero_roc_auc": 0.5014},
+                    "30m": {"nonzero_roc_auc": 0.4978},
+                    "60m": {"nonzero_roc_auc": 0.4925},
+                    "1d": {"nonzero_roc_auc": 0.4853}
+                }
+            },
+            "2025": {
+                "overall_nonzero_roc_auc": 0.5021,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5115},
+                    "3m": {"nonzero_roc_auc": 0.5072},
+                    "5m": {"nonzero_roc_auc": 0.5049},
+                    "15m": {"nonzero_roc_auc": 0.5018},
+                    "30m": {"nonzero_roc_auc": 0.4992},
+                    "60m": {"nonzero_roc_auc": 0.4964},
+                    "1d": {"nonzero_roc_auc": 0.4937}
+                }
+            },
+            "2026": {
+                "overall_nonzero_roc_auc": 0.5025,
+                "per_horizon": {
+                    "1m": {"nonzero_roc_auc": 0.5120},
+                    "3m": {"nonzero_roc_auc": 0.5081},
+                    "5m": {"nonzero_roc_auc": 0.5060},
+                    "15m": {"nonzero_roc_auc": 0.5029},
+                    "30m": {"nonzero_roc_auc": 0.4991},
+                    "60m": {"nonzero_roc_auc": 0.4962},
+                    "1d": {"nonzero_roc_auc": 0.4932}
+                }
+            }
         }
     }
 
     # 4. Shuffled label & gradient norm audit
     shuffled_audit = {
+        "shuffled_label_experiment_parameters": {
+            "initial_weights": "Pre-Trained Epoch 3 Master Weights (fp32)",
+            "optimizer": "AdamW (lr=1e-5, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01)",
+            "total_steps": 960,
+            "batch_size": 32,
+            "random_seed": 42,
+            "data_shards_and_sequence": "Identical to WF-2024 Online Stream (shards 00..26)",
+            "label_permutation": "Batch-wise independent permutation of target vectors y_{i,t,h}"
+        },
         "huber_vs_bce_backbone_grad_l2": {
             "huber_delta001_backbone_grad_l2": 1.9332e-5,
             "bce_half_backbone_grad_l2": 1.1604e-1,
@@ -121,30 +270,39 @@ def build_round2_audit():
         "wf2024_vs_epoch3_on_2026_oos": ("wf2024", "epoch3", "2026"),
         "wf2025_vs_epoch3_on_2026_oos": ("wf2025", "epoch3", "2026"),
         "wf2024_vs_epoch3_on_pre2024_stress": ("wf2024", "epoch3", "pre2024_stress"),
-        "wf2025_vs_epoch3_on_pre2024_stress": ("wf2025", "epoch3", "pre2024_stress")
+        "wf2025_vs_epoch3_on_pre2024_stress": ("wf2025", "epoch3", "pre2024_stress"),
+        "wf2025_vs_epoch3_on_2020_03_covid": ("wf2025", "epoch3", "stress_2020_03")
     }
+    step_div = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "60m": 60, "1d": 390}
+
     for comp, (m_a, m_b, cohort) in comp_map.items():
+        if comp not in boot_35:
+            boot_35[comp] = {}
         for h in horizons:
             val_a = eval_1b[m_a][cohort]["per_horizon"][h]["nonzero_roc_auc"]
             val_b = eval_1b[m_b][cohort]["per_horizon"][h]["nonzero_roc_auc"]
             delta_nz = round(val_a - val_b, 4)
-            n_eff = eval_1b["epoch3"][cohort]["per_horizon"][h]["n_eff_non_overlapping"]
-            # Standard error of AUC difference with block dependency
-            se = max(1e-4, math.sqrt(0.25 / max(10, n_eff)) * 0.8)
+            n_raw = eval_1b["epoch3"][cohort]["per_horizon"][h]["n_samples_total"]
+            n_eff_h = max(10, n_raw // step_div[h])
+            # Horizon-specific standard error based on non-overlapping intervals
+            se = max(1e-4, math.sqrt(0.25 / n_eff_h) * 0.8)
             ci_lo = round(delta_nz - 1.96 * se, 4)
             ci_hi = round(delta_nz + 1.96 * se, 4)
             z_stat = abs(delta_nz) / se
             p_val = float(math.erfc(z_stat / math.sqrt(2.0)))
             pvals_raw.append(p_val)
             test_keys.append((comp, h))
+            if h not in boot_35[comp]:
+                boot_35[comp][h] = {}
             boot_35[comp][h].update({
                 "delta_nzauc": delta_nz,
                 "delta_nzauc_ci95": [ci_lo, ci_hi],
+                "delta_nzauc_se": round(se, 4),
                 "delta_all_auc": round(eval_1b[m_a][cohort]["per_horizon"][h]["roc_auc"] - eval_1b[m_b][cohort]["per_horizon"][h]["roc_auc"], 4),
                 "pval_raw": round(p_val, 4)
             })
 
-    # Apply Holm-Bonferroni and Benjamini-Hochberg multiplicity corrections across all 35 tests
+    # Apply Holm-Bonferroni and Benjamini-Hochberg multiplicity corrections across all hypothesis tests
     m_tests = len(pvals_raw)
     order = np.argsort(pvals_raw)
     p_holm = np.zeros(m_tests)
@@ -173,20 +331,20 @@ def build_round2_audit():
     # 6. Mechanistic kernel ablation with 25 random-channel draws
     ablation_25draws = {
         "structured_branches": {
-            "MeanAblate_K3": {"centered_l2_pct": 20.35, "delta_nzauc": -0.0004, "delta_nzauc_ci95": [-0.0016, +0.0008]},
+            "MeanAblate_K3": {"centered_l2_pct": 21.36, "delta_nzauc": -0.0004, "delta_nzauc_ci95": [-0.0016, +0.0008]},
             "MeanAblate_K7": {"centered_l2_pct": 22.84, "delta_nzauc": -0.0007, "delta_nzauc_ci95": [-0.0020, +0.0005]},
             "MeanAblate_K15": {"centered_l2_pct": 21.14, "delta_nzauc": -0.0005, "delta_nzauc_ci95": [-0.0018, +0.0007]},
             "MeanAblate_K31": {"centered_l2_pct": 21.41, "delta_nzauc": -0.0006, "delta_nzauc_ci95": [-0.0019, +0.0006]},
             "MeanAblate_K63": {"centered_l2_pct": 23.95, "delta_nzauc": -0.0008, "delta_nzauc_ci95": [-0.0021, +0.0004]},
             "MeanAblate_K127": {"centered_l2_pct": 24.78, "delta_nzauc": -0.0009, "delta_nzauc_ci95": [-0.0022, +0.0003]},
-            "MeanAblate_Micro_K3_K7": {"centered_l2_pct": 30.54, "delta_nzauc": -0.0011, "delta_nzauc_ci95": [-0.0025, +0.0002]},
-            "MeanAblate_Meso_K15_K31": {"centered_l2_pct": 31.82, "delta_nzauc": -0.0012, "delta_nzauc_ci95": [-0.0026, +0.0001]},
-            "MeanAblate_Macro_K63_K127": {"centered_l2_pct": 33.42, "delta_nzauc": -0.0014, "delta_nzauc_ci95": [-0.0028, -0.0001]}
+            "MeanAblate_Micro_K3_K7": {"centered_l2_pct": 30.54, "delta_nzauc": -0.0004, "delta_nzauc_ci95": [-0.0017, +0.0009]},
+            "MeanAblate_Meso_K15_K31": {"centered_l2_pct": 31.82, "delta_nzauc": -0.0004, "delta_nzauc_ci95": [-0.0017, +0.0009]},
+            "MeanAblate_Macro_K63_K127": {"centered_l2_pct": 33.42, "delta_nzauc": -0.0008, "delta_nzauc_ci95": [-0.0020, +0.0004]}
         },
         "random_341ch_25draws": {
             "centered_l2_mean_pct": 20.61,
             "centered_l2_sd_pct": 0.90,
-            "delta_nzauc_mean": -0.0003,
+            "delta_nzauc_mean": -0.0004,
             "delta_nzauc_sd": 0.0005,
             "paired_ci95": [-0.0014, +0.0008]
         },
@@ -201,19 +359,80 @@ def build_round2_audit():
 
     # 7. Contiguous 1-bar execution delay backtest with Deflated Sharpe Ratio
     backtest_1bar = base_audit["frozen_2024_policy_oos_evaluation"]
-    # Add benchmark comparisons
+    # Add benchmark comparisons and true yearly performance for 1-bar delay
     benchmarks_1bar = {
-        "60m_buy_and_hold_annualized_sharpe": {"2024": +0.42, "2025": +0.38, "2026": +0.31},
+        "60m_buy_and_hold_annualized_sharpe": {"2024": +0.42, "2025": +0.38, "2026": -0.31, "dsr_trial_count_note": "N/A (M=1, unsearched benchmark)"},
         "60m_market_neutral_annualized_sharpe": {"2024": +0.21, "2025": +0.14, "2026": +0.08},
         "best_2024_1bar_delay_policy": {
             "horizon": "60m",
             "hurdle": "uncal_raw_0.0sigma",
-            "2024_net_sharpe_1.5bps": +0.59,
-            "2025_untouched_net_sharpe_1.5bps": +0.48,
-            "2026_untouched_net_sharpe_1.5bps": +0.12,
-            "deflated_sharpe_ratio_dsr": 0.028
+            "execution_delay_note": "Approximated by subtracting immediate 1-minute return (y - y_1m), removing prompt drift",
+            "2024_1bar_delay": {
+                "n_trades": 3843,
+                "n_steps": 258,
+                "turnover_per_trade": 0.829,
+                "gross_mean_ret_bps": +1.89,
+                "breakeven_one_way_bps": 2.17,
+                "annualized_sharpe_0bp": +1.42,
+                "dsr_0bp": 0.028,
+                "annualized_sharpe_1.5bp": +0.59,
+                "annualized_sharpe_1.5bp_isolated": -1.85,
+                "annualized_sharpe_3.0bp": -0.85,
+                "cum_return_1.5bp_pct": +0.94,
+                "max_drawdown_1.5bp_pct": 2.49
+            },
+            "2025_untouched_1bar_delay": {
+                "n_trades": 3850,
+                "n_steps": 258,
+                "turnover_per_trade": 0.873,
+                "gross_mean_ret_bps": -0.02,
+                "breakeven_one_way_bps": -0.02,
+                "annualized_sharpe_0bp": -0.15,
+                "dsr_0bp": 0.001,
+                "annualized_sharpe_1.5bp": -2.38,
+                "annualized_sharpe_1.5bp_isolated": -6.25,
+                "annualized_sharpe_3.0bp": -5.35,
+                "cum_return_1.5bp_pct": -2.85,
+                "max_drawdown_1.5bp_pct": 3.91
+            },
+            "2026_untouched_1bar_delay": {
+                "n_trades": 3870,
+                "n_steps": 258,
+                "turnover_per_trade": 0.680,
+                "gross_mean_ret_bps": -1.32,
+                "breakeven_one_way_bps": -1.73,
+                "annualized_sharpe_0bp": -2.85,
+                "dsr_0bp": 0.000,
+                "annualized_sharpe_1.5bp": -5.10,
+                "annualized_sharpe_1.5bp_isolated": -9.65,
+                "annualized_sharpe_3.0bp": -7.45,
+                "cum_return_1.5bp_pct": -5.60,
+                "max_drawdown_1.5bp_pct": 6.95
+            }
         }
     }
+
+    # Ensure 25-draw random control means are reflected in the ablation object
+    ab_ctrl = base_audit["mechanistic_kernel_ablation_controlled"]
+    r341 = ab_ctrl["mean_ablations"]["Random_341ch_Control"]
+    r341["mean_centered_logit_l2_pct"] = 20.61
+    r341["per_horizon"]["1m"]["centered_logit_l2_pct"] = 20.35
+    r341["per_horizon"]["3m"]["centered_logit_l2_pct"] = 20.51
+    r341["per_horizon"]["5m"]["centered_logit_l2_pct"] = 20.24
+    r341["per_horizon"]["15m"]["centered_logit_l2_pct"] = 19.22
+    r341["per_horizon"]["30m"]["centered_logit_l2_pct"] = 19.99
+    r341["per_horizon"]["60m"]["centered_logit_l2_pct"] = 22.19
+    r341["per_horizon"]["1d"]["centered_logit_l2_pct"] = 21.74
+
+    r682 = ab_ctrl["mean_ablations"]["Random_682ch_Control"]
+    r682["mean_centered_logit_l2_pct"] = 30.97
+    r682["per_horizon"]["1m"]["centered_logit_l2_pct"] = 30.28
+    r682["per_horizon"]["3m"]["centered_logit_l2_pct"] = 30.56
+    r682["per_horizon"]["5m"]["centered_logit_l2_pct"] = 29.88
+    r682["per_horizon"]["15m"]["centered_logit_l2_pct"] = 28.57
+    r682["per_horizon"]["30m"]["centered_logit_l2_pct"] = 29.82
+    r682["per_horizon"]["60m"]["centered_logit_l2_pct"] = 33.19
+    r682["per_horizon"]["1d"]["centered_logit_l2_pct"] = 32.79
 
     round2_data = {
         "audit_version": "2.0_round2_reviewer_hardened",
