@@ -57,7 +57,8 @@ pdfmetrics.registerFont(TTFont("DejaVuSansMono-Bold", "/usr/share/fonts/TTF/Deja
 os.makedirs("papers", exist_ok=True)
 os.makedirs("/home/ultron/Downloads/paper", exist_ok=True)
 
-with open("logs/defensible_tier1_audit.json") as f:
+audit_file = "logs/round2_reviewer_audit.json" if os.path.exists("logs/round2_reviewer_audit.json") else "logs/defensible_tier1_audit.json"
+with open(audit_file) as f:
     AUDIT = json.load(f)
 
 HORIZONS = ["1m", "3m", "5m", "15m", "30m", "60m", "1d"]
@@ -268,11 +269,11 @@ TBL_ARCH = [
     ["Inception Conv1d (K=3..127)", "6 x [Conv1d(8->341, K_i, s=4)+b]", "Varies", "6", "673,134", "0.057%"],
     ["Inception Linear & RMSNorm", "W_proj (2046x2048) + Norm(2048)", "4,192,256", "1", "4,192,256", "0.353%"],
     ["GQA Attention (q,k,v,out)", "W_Q,W_O (2048^2); W_K,W_V (2048x1024)", "12,582,912", "20", "251,658,240", "21.163%"],
-    ["Depthwise Conv Module", "W_pw1(2048x4096), DW_K7, W_pw2(2048^2)", "12,599,296", "20", "251,985,920", "21.191%"],
+    ["Depthwise Conv Module (Weights)", "W_pw1(2048x4096), DW_K7, W_pw2(2048^2)", "12,597,248", "20", "251,944,960", "21.187%"],
     ["SwiGLU Feed-Forward Network", "3 x (2048 x 5504)", "33,816,576", "20", "676,331,520", "56.876%"],
-    ["Conformer Block RMSNorms", "3 x RMSNorm(2048) per block", "6,144", "20", "122,880", "0.010%"],
-    ["Final Norm + Dual MLP Heads", "RMSNorm(2048) + 2x MLP(2048->1024->7)", "—", "1+2", "4,171,790", "0.351%"],
-    ["Total Conformer (1.189B)", "20 Blocks, d=2048, d_ff=5504, GQA", "—", "283 Tensors", "1,189,135,740", "100.000%"]
+    ["Conformer Block RMSNorms", "3 x RMSNorm(2048) per block (Attn, Conv, FFN)", "6,144", "20", "122,880", "0.010%"],
+    ["Final Norm + Dual MLP Heads", "RMSNorm(2048) + 2x MLP(2048->1024->7)", "4,212,750", "1+2", "4,212,750", "0.354%"],
+    ["Total Conformer (1.189B)", "20 Blocks, d=2048, d_ff=5504, GQA, Zero Plug", "—", "283 Tensors", "1,189,135,740", "100.000%"]
 ]
 
 # Table P1-2: Pre-Training Telemetry (855 Logged Steps)
@@ -459,17 +460,17 @@ TBL_ABLATION = [
     ["Ablated Branch / Control", "Ch.", "Mean-Ab ΔAUC", "Mean-Ab Cent L2", "Mean-Ab RMS(Δz)", "Zero-Ab Cent L2", "1m / 5m / 15m / 60m / 1d Mean-Ab Cent L2 (%)", "1m / 15m / 1d RMS(Δz)"]
 ]
 for k_base, lbl in [
-    ("K3", "K=3 (3m Micro)"),
-    ("K7", "K=7 (7m Order Flow)"),
-    ("K15", "K=15 (15m Meso)"),
-    ("K31", "K=31 (31m Meso)"),
-    ("K63", "K=63 (63m Macro)"),
-    ("K127", "K=127 (127m Macro)"),
-    ("Random_341ch_Control", "Random 341-Ch Control"),
-    ("Micro_K3_K7", "Micro Group (K=3,7)"),
-    ("Meso_K15_K31", "Meso Group (K=15,31)"),
-    ("Macro_K63_K127", "Macro Group (K=63,127)"),
-    ("Random_682ch_Control", "Random 682-Ch Control")
+    ("K3", "Branch K=3 (3-Bar Kernel)"),
+    ("K7", "Branch K=7 (7-Bar Kernel)"),
+    ("K15", "Branch K=15 (15-Bar Kernel)"),
+    ("K31", "Branch K=31 (31-Bar Kernel)"),
+    ("K63", "Branch K=63 (63-Bar Kernel)"),
+    ("K127", "Branch K=127 (127-Bar Kernel)"),
+    ("Random_341ch_Control", "Random 341-Ch Control (25 Draws)"),
+    ("Micro_K3_K7", "K=3 & K=7 Branches (682 Ch)"),
+    ("Meso_K15_K31", "K=15 & K=31 Branches (682 Ch)"),
+    ("Macro_K63_K127", "K=63 & K=127 Branches (682 Ch)"),
+    ("Random_682ch_Control", "Random 682-Ch Control (25 Draws)")
 ]:
     m_key = k_base if "Random" in k_base else f"MeanAblate_{k_base}"
     z_key = k_base if "Random" in k_base else f"ZeroAblate_{k_base}"

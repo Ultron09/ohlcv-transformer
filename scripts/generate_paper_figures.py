@@ -27,7 +27,8 @@ mpl.rcParams['figure.titlesize'] = 12
 with open("logs/pretraining_telemetry_verified.json") as f:
     pre_data = json.load(f)
 
-with open("logs/defensible_tier1_audit.json") as f:
+audit_file = "logs/round2_reviewer_audit.json" if os.path.exists("logs/round2_reviewer_audit.json") else "logs/defensible_tier1_audit.json"
+with open(audit_file) as f:
     audit = json.load(f)
 
 horizons = ["1m", "3m", "5m", "15m", "30m", "60m", "1d"]
@@ -54,7 +55,7 @@ ax1.scatter(steps, t_loss, color='#94A3B8', s=6, alpha=0.45, label='Raw Batch Te
 ax1.plot(steps, causal_sma(t_loss, 25), color='#0F766E', lw=1.8, label='25-Log Rolling Mean')
 ax1.axvline(5010, color='#64748B', linestyle=':', lw=1.0, label='Epoch 1/2 Boundary (Step 5,010)')
 ax1.axvline(10020, color='#475569', linestyle='--', lw=1.0, label='Epoch 2/3 Boundary (Step 10,020)')
-ax1.axhline(0.3466, color='#E11D48', linestyle='-.', lw=1.1, label='Random BCE Floor (0.5 ln 2 = 0.3466)')
+ax1.axhline(0.3459, color='#E11D48', linestyle='-.', lw=1.1, label='Empirical Base-Rate Floor (0.5 H_b = 0.3459)')
 ax1.set_xlabel('Pre-Training Optimization Step (Steps 320 – 15,030)')
 ax1.set_ylabel('Total Joint Loss (Huber + 0.5 BCE)')
 ax1.set_title('(a) Empirical Loss Trajectory & Variance Contraction')
