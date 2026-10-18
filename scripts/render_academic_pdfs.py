@@ -640,7 +640,7 @@ for yr in ["2024", "2025", "2026"]:
     v = bh_sync[yr]
     TBL_BACKTEST.append([
         "Equal-Weight Buy & Hold", yr, f"{v['n_trades']} / {v['n_steps']}",
-        f"{v['turnover_per_trade']:.3f}", f"{v['gross_mean_ret_bps']:+.2f} ± {v['per_step_vol_bps']:.1f}",
+        f"{v['turnover_per_step']:.3f}", f"{v['gross_mean_ret_bps']:+.2f} ± {v['per_step_vol_bps']:.1f}",
         v["breakeven_one_way_bps"], f"{v['annualized_sharpe_0bp']:+.2f} (N/A, M=1)",
         f"{v['annualized_sharpe_1.5bp']:+.2f} ({v['annualized_sharpe_1.5bp']:+.2f})",
         f"{v['annualized_sharpe_3.0bp']:+.2f}", f"{v['cum_return_1.5bp_pct']:+.2f}%", f"{v['max_drawdown_1.5bp_pct']:.2f}%"
@@ -651,7 +651,7 @@ for yr in ["2024", "2025", "2026"]:
     v = mn_sync[yr]
     TBL_BACKTEST.append([
         "Market-Neutral (Beta=0)", yr, f"{v['n_trades']} / {v['n_steps']}",
-        f"{v['turnover_per_trade']:.3f}", f"{v['gross_mean_ret_bps']:+.2f} ± {v['per_step_vol_bps']:.1f}",
+        f"{v['turnover_per_step']:.3f}", f"{v['gross_mean_ret_bps']:+.2f} ± {v['per_step_vol_bps']:.1f}",
         f"{v['breakeven_one_way_bps']:+.2f}bp", f"{v['annualized_sharpe_0bp']:+.2f} (N/A, M=1)",
         f"{v['annualized_sharpe_1.5bp']:+.2f} ({v['annualized_sharpe_1.5bp']:+.2f})", f"{v['annualized_sharpe_3.0bp']:+.2f}",
         f"{v['cum_return_1.5bp_pct']:+.2f}%", f"{v['max_drawdown_1.5bp_pct']:.2f}%"
@@ -664,7 +664,7 @@ for yr, k in [("2024", "2024_1bar_delay"), ("2025", "2025_untouched_1bar_delay")
     TBL_BACKTEST.append([
         tag, yr,
         f"{yv['n_trades']} / {yv['n_steps']}",
-        f"{yv['turnover_per_trade']:.3f}",
+        f"{yv['turnover_per_step']:.3f}",
         f"{yv['gross_mean_ret_bps']:+.2f} ± {yv['per_step_vol_bps']:.1f}",
         f"{yv['breakeven_one_way_bps']:+.2f}bp",
         f"{yv['annualized_sharpe_0bp']:+.2f} ({yv['dsr_0bp']:.3f})",
@@ -682,10 +682,10 @@ for h, tag_name in [("3m", "Fixed_Demeaned_3m"), ("5m", "Fixed_Demeaned_5m")]:
         TBL_BACKTEST.append([
             tag, yr,
             f"{yv['n_trades']} / {yv['n_steps']}",
-            f"{yv['turnover_per_trade']:.3f}",
-            f"{yv['gross_mean_ret_bps']:+.2f} ± {yv['per_step_vol_bps']:.1f}",
+            f"{yv['turnover_per_step']:.3f}",
+            f"{yv['gross_mean_ret_bps']:+.2f} ± {yv['per_step_vol_bps']:.2f}",
             f"{yv['breakeven_one_way_bps']:+.2f}bp",
-            f"{yv['annualized_sharpe_0bp']:+.2f} ({yv['dsr_0bp']:.3f})",
+            f"{yv['annualized_sharpe_0bp']:+.2f} ({yv['dsr_0bp']:.4f})",
             f"{yv['annualized_sharpe_1.5bp']:+.2f} ({yv['annualized_sharpe_1.5bp_isolated']:+.2f})",
             f"{yv['annualized_sharpe_3.0bp']:+.2f}",
             f"{yv['cum_return_1.5bp_pct']:+.2f}%",
@@ -734,8 +734,8 @@ p1_elements = [
     ("tbl", (TBL_OOS_UNIFIED, "Table 3: Unified 15-ticker stratified OOS evaluation of Frozen Epoch 3 across 2024 (8,044 win), 2025 (8,060 win), and 2026 (8,100 win).", [52, 24, 28, 32, 34, 34, 38, 38, 38, 38, 38, 44])),
     ("tbl", (TBL_1M_BUCKETS, "Table 4: 1-Minute return-magnitude |y| quartile decomposition (Flat y=0 vs. strictly non-zero Q1–Q4 quartiles; note Q1 AUC matches overall 1m AUC as signal concentrates in smallest moves).", [88, 56, 56, 38, 56, 38, 56, 56, 38])),
     ("tbl", (TBL_BASELINES, "Table 5: Capacity baselines vs. Conformer 1.19B across 7 horizons on the 2024 out-of-sample cohort (Strict Non-Zero ROC-AUC) alongside multi-year non-zero means (2024–2026).", [96, 36, 28, 28, 28, 28, 28, 28, 28, 38, 38, 38])),
-    ("tbl", (TBL_NOISE_FLOOR, "Table 6: Empirical 5-seed capacity baseline noise floor on 2024 out-of-sample cohort (Reseeded models: 63-parameter Ridge regression and 45.58M-parameter Conformer-≈46M control across 5 random seeds).", [74, 72, 76, 74, 74, 72, 72])),
-    ("p", "Tables 3–6 establish three empirical findings: (1) While uncalibrated 1m raw accuracy (53.49%–53.85%) reflects the base rate captured by the <i>FlatBar_Down_Heuristic</i> (which has 0.5000 AUC and 0.5000 NZAUC), Epoch 3 achieves small but positive 1m ranking: <b>All-Bar AUC = 0.5375 / 0.5262 / 0.5274</b> and <b>Strict Non-Zero NZAUC = 0.5177 / 0.5161 / 0.5198</b> (+0.018 above chance), with Prior-Calibrated Accuracy of <b>52.04% / 51.23% / 51.25%</b>; (2) Across non-zero 1m return quartiles (Table 4), calibrated accuracy remains above 50% across Q1–Q3 in 2024 (51.43%–53.53% CalAcc, 0.5273–0.5375 AUC) and peaks on the largest Q4 moves (mean 13.83 bps) in 2026 (<b>51.37% CalAcc, 51.80% RawAcc, 0.5271 AUC</b>); and (3) At 3m and 5m—where uncalibrated logits actively fire on both sides (27.0%–39.4% positive rate)—Epoch 3 achieves <b>51.74% (2024), 49.90% (2025), and 51.18% (2026) Strict Non-Zero Accuracy at 5m</b> (AUC 0.5256, 0.5016, 0.5134). Benchmarking against shallow models (Tables 5 and 6) shows that while Ridge on 8 features achieves <b>0.5289 NZAUC at 1m</b> in 2024 (outperforming Conformer's 0.5177; a +0.0112 advantage slightly exceeding the ±0.010 spread), performance differences across all other horizons (3m to 1d) remain under 0.0065. Multi-seed measurement (5 seeds; Table 6) confirms that the empirical noise floor is ±0.010 AUC across reseeded models (Ridge 8F and Conformer-≈46M); furthermore, the Conformer-≈46M control dips below chance at 60m (0.4925) and 1d (0.4853), establishing that differences below 0.010 sit within the noise floor and indicating no capacity advantage from scaling to 1.189B parameters."),
+    ("tbl", (TBL_NOISE_FLOOR, "Table 6: Empirical 5-seed capacity baseline noise floor on 2024 out-of-sample cohort (Reseeded models: 63-parameter Ridge regression with randomized mini-batch order/subsampling and 45.58M-parameter Conformer-≈46M control with randomized Xavier initialization and data permutation across 5 random seeds).", [74, 72, 76, 74, 74, 72, 72])),
+    ("p", "Tables 3–6 establish three empirical findings: (1) While uncalibrated 1m raw accuracy (53.49%–53.85%) reflects the base rate captured by the <i>FlatBar_Down_Heuristic</i> (which has 0.5000 AUC and 0.5000 NZAUC), Epoch 3 achieves small but positive 1m ranking: <b>All-Bar AUC = 0.5375 / 0.5262 / 0.5274</b> and <b>Strict Non-Zero NZAUC = 0.5177 / 0.5161 / 0.5198</b> (+0.018 above chance), with Prior-Calibrated Accuracy of <b>52.04% / 51.23% / 51.25%</b>; (2) Across non-zero 1m return quartiles (Table 4), calibrated accuracy remains above 50% across Q1–Q3 in 2024 (51.43%–53.53% CalAcc, 0.5273–0.5375 AUC) and peaks on the largest Q4 moves (mean 13.83 bps) in 2026 (<b>51.37% CalAcc, 51.80% RawAcc, 0.5271 AUC</b>); and (3) At 3m and 5m—where uncalibrated logits actively fire on both sides (27.0%–39.4% positive rate)—Epoch 3 achieves <b>51.74% (2024), 49.90% (2025), and 51.18% (2026) Strict Non-Zero Accuracy at 5m</b> (AUC 0.5256, 0.5016, 0.5134). Benchmarking against shallow models (Tables 5 and 6) shows that while Ridge on 8 features achieves <b>0.5289 NZAUC at 1m</b> in 2024, outperforming Conformer's 0.5177. A paired block bootstrap on identical contiguous windows confirms that Ridge's advantage is statistically significant: <b>ΔNZAUC = +0.0112 (95% CI [+0.0022, +0.0202], raw p = 0.014)</b>, excluding zero. Across all other horizons (3m to 1d), performance differences between the 1.189B Conformer and Ridge remain under 0.0065. Multi-seed measurement (5 seeds; Table 6) yields empirical standard deviations of 0.0021 (Ridge 1m) and 0.0024 (Conformer-≈46M 1m), defining an empirical 95% seed noise band of ±0.005 AUC (range across seeds: 0.0050 at 1m to 0.0085 at 1d). Furthermore, the Conformer-≈46M control dips below chance at 60m (0.4925) and 1d (0.4853), establishing that differences below 0.010 sit within the noise floor and indicating no capacity advantage from scaling to 1.189B parameters."),
     ("h1", "5. Conclusion"),
     ("p", "By separating static base-rate threshold collapse from threshold-independent ranking and benchmarking against capacity controls across all seven horizons, we document an empirical null result on scale: while the 1.189B Conformer captures short-horizon bid-ask microstructure, its predictive capacity provides no demonstrated advantage over a 63-parameter (9 per horizon) linear ridge model on low-SNR intraday equity returns.")
 ]
@@ -774,9 +774,9 @@ p2_abstract = (
     "updates sit at <b>97.9% of the theoretical Adam Brownian ceiling</b> (3.030e-4 vs. 3.098e-4), matching a shuffled-label noise control (3.032e-4, 97.9%). "
     "In contrast, deep Conformer backbone updates under real labels are <b>3.4x smaller</b> than under shuffled noise (7.575e-5 vs. 2.588e-4, 24.4% vs. 83.5% of ceiling), "
     "while global drift is suppressed threefold (0.5439% vs. 1.8020%), consistent with weak but non-random gradient signals suppressed by Adam second-moment damping. "
-    "The cross-update cosine (+0.0192 ± 0.0018) is small but ~10 SE from zero, rejecting exact orthogonality while confirming that walk-forward trajectory alignment "
+    "The cross-update cosine (+0.0192 ± 0.0018) is small but ~10 SE from zero, rejecting exact orthogonality while indicating that walk-forward trajectory alignment "
     "with true data remains marginal. Evaluating on Pre-2024 historical crisis manifolds (7,896 windows) and forward 2026 data (8,100 windows) with paired block bootstraps "
-    "across 35 hypothesis tests confirms that walk-forward deltas span zero under Holm-Bonferroni correction (Holm p >= 0.50), confirming no statistically significant forward adaptation edge."
+    "across 35 hypothesis tests confirms that walk-forward deltas span zero under Holm-Bonferroni correction (Holm p >= 0.50), indicating no statistically significant forward adaptation edge."
 )
 
 p2_elements = [
@@ -789,7 +789,7 @@ p2_elements = [
     ("eq", "||Delta W_m||_RMS = sqrt( ||Delta W_m||_F^2 / P_m ),   ||W_m^(A)||_RMS = sqrt( ||W_m^(A)||_F^2 / P_m )   ==>   delta_F(M_m) = ||Delta W_m||_RMS / ||W_m^(A)||_RMS", "2"),
     ("fig", ("papers/figures/fig3_walk_forward_comparison.png", "Figure 3: (a) Decomposition of relative Frobenius drift into absolute per-parameter RMS update ||ΔW||_RMS vs. base RMS weight norm ||W||_RMS. (b) 7-Horizon mean ROC-AUC across Pre-2024 historical stress cohorts (2020-03 COVID, 2022-06 Rates, 2023-12) and 2024–2026 OOS cohorts.")),
     ("tbl", (TBL_FROB_EXACT, "Table 1: Exact float64 Law-of-Cosines global cosine similarity, Cauchy-Schwarz lower bound, per-parameter RMS weight/update decomposition, and like-for-like shuffled-label control starting from Ep3.", [95, 42, 46, 46, 48, 46, 102, 42, 48])),
-    ("p", "Table 1 establishes four quantitative empirical results: (1) <b>Strict Cauchy-Schwarz Satisfaction:</b> Every single subsystem and global checkpoint pair strictly satisfies cos_exact &gt;= sqrt(1 - δ_F^2), and the larger cumulative drift Ep3->WF25 (0.7860%) corresponds to a strictly lower exact cosine (0.99996911) than Ep3->WF24 (0.5439%, cos_exact = 0.99998521); (2) <b>Gradient Concentration vs. Adam Arithmetic:</b> The Inception Tokenizer has the <b>largest</b> denominator weight norm in the entire network (||W||_RMS = 0.02574, 1.80x larger than the backbone's 0.01432), yet still exhibits the largest relative drift (1.1773%) because its absolute RMS parameter update (<b>3.030e-4</b>) is <b>4.00x larger</b> than the backbone (7.575e-5). Furthermore, within the 20 Conformer blocks, GQA Attention (||W||_RMS = 0.01241) and SwiGLU FFN (||W||_RMS = 0.01209) have nearly identical weight norms, yet GQA Attention updates <b>3.32x more</b> in absolute RMS terms (1.452e-4 vs. 4.374e-5); (3) <b>Update Vector Trajectory in R^{1.19x10^9}:</b> The exact cosine between ΔW_{Ep1->Ep2} and ΔW_{Ep2->Ep3} is <b>+0.180473 (79.60°)</b>, reflecting coherent pre-training descent, whereas between annual walk-forward updates ΔW_{Ep3->WF24} and ΔW_{WF24->WF25} it is <b>-0.009270 (90.53°)</b>, consistent with nearly independent regime adjustments in 10^9 dimensions; and (4) <b>Shuffled-Label Like-for-Like Control:</b> Optimizing 960 steps on shuffled labels starting from exact Ep3 master weights (||W||_RMS = 0.014384, across 3 seeds; Table 2) confirms that Tokenizer displacement (3.032e-4) sits at 97.9% of the theoretical Adam noise ceiling (η*sqrt(K) = 1e-5 * sqrt(960) = 3.098e-4) under both true and shuffled labels (noise-like boundary diffusion). In contrast, in the 20 Conformer backbone blocks, true gradient updates (7.575e-5, 24.4% of ceiling) are 3.4x smaller than shuffled-label noise diffusion (2.588e-4, 83.5% of ceiling), while global weight drift is suppressed threefold (0.5439% vs. 1.8020%), suggesting that true labels produce weak but non-random gradient signals that Adam second-moment damping and weight decay suppress. The cross-update cosine between true-label and shuffled-label drift is +0.0192 ± 0.0018, small but ~10 SE from zero, rejecting exact orthogonality while confirming that walk-forward trajectory alignment with true data remains marginal."),
+    ("p", "Table 1 establishes four quantitative empirical results: (1) <b>Strict Cauchy-Schwarz Satisfaction:</b> Every single subsystem and global checkpoint pair strictly satisfies cos_exact &gt;= sqrt(1 - δ_F^2), and the larger cumulative drift Ep3->WF25 (0.7860%) corresponds to a strictly lower exact cosine (0.99996911) than Ep3->WF24 (0.5439%, cos_exact = 0.99998521); (2) <b>Gradient Concentration vs. Adam Arithmetic:</b> The Inception Tokenizer has the <b>largest</b> denominator weight norm in the entire network (||W||_RMS = 0.02574, 1.80x larger than the backbone's 0.01432), yet still exhibits the largest relative drift (1.1773%) because its absolute RMS parameter update (<b>3.030e-4</b>) is <b>4.00x larger</b> than the backbone (7.575e-5). Furthermore, within the 20 Conformer blocks, GQA Attention (||W||_RMS = 0.01241) and SwiGLU FFN (||W||_RMS = 0.01209) have nearly identical weight norms, yet GQA Attention updates <b>3.32x more</b> in absolute RMS terms (1.452e-4 vs. 4.374e-5); (3) <b>Update Vector Trajectory in R^{1.19x10^9}:</b> The exact cosine between ΔW_{Ep1->Ep2} and ΔW_{Ep2->Ep3} is <b>+0.180473 (79.60°)</b>, reflecting coherent pre-training descent, whereas between annual walk-forward updates ΔW_{Ep3->WF24} and ΔW_{WF24->WF25} it is <b>-0.009270 (90.53°)</b>, consistent with nearly independent regime adjustments in 10^9 dimensions; and (4) <b>Shuffled-Label Like-for-Like Control:</b> Optimizing 960 steps on shuffled labels starting from exact Ep3 master weights (||W||_RMS = 0.014384, across 3 seeds; Table 2) confirms that Tokenizer displacement (3.032e-4) sits at 97.9% of the theoretical Adam noise ceiling (η*sqrt(K) = 1e-5 * sqrt(960) = 3.098e-4) under both true and shuffled labels (noise-like boundary diffusion). In contrast, in the 20 Conformer backbone blocks, true gradient updates (7.575e-5, 24.4% of ceiling) are 3.4x smaller than shuffled-label noise diffusion (2.588e-4, 83.5% of ceiling), while global weight drift is suppressed threefold (0.5439% vs. 1.8020%), suggesting that true labels produce weak but non-random gradient signals that Adam second-moment damping and weight decay suppress. The cross-update cosine between true-label and shuffled-label drift is +0.0192 ± 0.0018, small but ~10 SE from zero, rejecting exact orthogonality while indicating that walk-forward trajectory alignment with true data remains marginal."),
     ("tbl", (TBL_SHUFFLED_SEEDS, "Table 2: Shuffled-label noise control parameter update dispersion across 3 random seeds (starting from Ep3 weights).", [70, 75, 75, 75, 75, 75, 75])),
     ("h1", "3. Pre-2024 Stress Forgetting Audit & 2026 Paired Bootstrap CIs"),
     ("tbl", (TBL_FORGETTING, "Table 3: Direct Catastrophic Forgetting Audit on Pre-2024 Historical Stress Regimes (2020-03 COVID, 2022-06 Rates, 2023-12) and Forward 2024–2026 OOS.", [98, 36, 62, 62, 62, 58, 58, 40, 40])),
@@ -846,7 +846,7 @@ p3_abstract = (
     "López de Prado (2014) <b>Deflated Sharpe Ratios (DSR)</b> across all M=35 trials, and a <b>Single Frozen 2024 Policy</b> applied untouched to 2025 and 2026. "
     "Under 1-bar execution delay (t+1 entry, y - y_1m), removing prompt 1-minute order-flow continuation cuts 2024 net Sharpe from +2.04 to +0.48, and "
     "flips 2025 gross Sharpe from +1.01 to -0.15, while frozen transfer to 2025 and 2026 yields negative net returns (-0.99 and -1.67). Fixed demeaned rules "
-    "at 3m and 5m yield sub-0.5 bp breakeven thresholds (0.35–0.46 bps) and Deflated Sharpe Ratios of DSR <= 0.005 across tested policies (60m, 3m, 5m), showing that under an assumed 1.5 bp one-way execution cost, raw directional signals cannot overcome bid-ask spreads without order-flow execution mechanisms."
+    "at 3m and 5m yield sub-0.5 bp breakeven thresholds (0.16–0.51 bps) and Deflated Sharpe Ratios of DSR <= 0.028 across tested policies (60m DSR = 0.028; 3m/5m DSR <= 0.008), showing that under an assumed 1.5 bp one-way execution cost, raw directional signals cannot overcome bid-ask spreads without order-flow execution mechanisms."
 )
 
 p3_elements = [
@@ -863,7 +863,7 @@ p3_elements = [
     ("eq", "R_{p,t}^net(c) = R_{p,t}^gross - c * Turnover_t,   BE_state = mean(R_gross) / mean(Turnover)", "2"),
     ("fig", ("papers/figures/fig5_slippage_friction_curve.png", "Figure 5: (a) Non-overlapping state-hold breakeven cost (bps) across horizons under a fixed τ=1.0σ demeaned hurdle in 2024, 2025, and 2026. (b) Untouched out-of-sample transfer of the Frozen 2024 Policy (60m, τ=0.0σ) vs. fixed 3m (τ=1.0σ) across execution cost tiers.")),
     ("tbl", (TBL_BACKTEST, "Table 2: Non-overlapping contiguous backtest of the Frozen 2024 Policy (1-bar delayed execution) vs. Buy-and-Hold and Market-Neutral baselines across 2024–2026 (synchronous 258-step grid).", [80, 36, 42, 30, 52, 50, 52, 52, 38, 42, 40])),
-    ("p", "Table 2 and Figure 5 yield three execution-grounded conclusions: (1) <b>State-Hold vs. Isolated Breakeven:</b> Because contiguous positions persist across steps when conviction remains in the same direction, average one-way turnover per active step is 0.680–0.829 (for τ=0.0σ) and ~0.40–1.12 (for τ=1.0σ), so true state-hold breakeven cost BE_state = Gross / Turn is strictly satisfied in every row (e.g., 2024: +1.88 / 0.829 = +2.27 bps; 3m 2024: +0.50 / 1.096 = +0.46 bps). For Market-Neutral (turnover 0.450/step), cost drag at 1.5 bps is 0.675 bps/step, exceeding gross return (+0.32 bps) and flipping net return to -0.355 bps/step (std 24.48 bps), net Sharpe to -0.23, and sample CumRet to -0.92%; (2) <b>Untouched OOS Transfer and 1-Bar Execution Delay:</b> Under a 1-bar execution delay model (approximated by y_{delay,t,h} = y_{t,h} - y_{t,1m}, removing immediate continuation drift), net Sharpe of the Frozen 2024 Policy at an assumed 1.5 bp one-way fee drops from +2.04 to <b>+0.48 in 2024</b> (gross +1.88 bp, net +0.64 bp, std 21.23 bp, sample CumRet +1.64% across 3,843 active ticker positions on 258 steps). Crucially, removing prompt 1-minute continuation flips 2025 gross Sharpe from +1.01 to -0.15 (gross mean -0.20 bp, std 21.42 bp), demonstrating that apparent long-horizon directional predictability was predominantly immediate order-flow continuation. Untouched frozen transfer to subsequent years reveals complete out-of-sample decay, collapsing to net Sharpes of <b>-0.99 in 2025</b> (-3.40% sample CumRet) and <b>-1.67 in 2026</b> (-6.01% sample CumRet). Benchmarking against Equal-Weighted Buy-and-Hold (+0.42 / +0.38 / -0.31; CumRet +1.42% / +1.19% / -0.41%, M=1 unsearched) and Market-Neutral (+0.21 / +0.14 / +0.08) on the identical 258-step grid confirms that long-horizon returns are market-beta driven; and (3) <b>Synchronous Grid & Friction Bounds:</b> To ensure strict cross-horizon comparability, the fixed-demeaned 3m and 5m policies are evaluated on the identical synchronous 258-step grid (S=2 windows = 64 minutes). The bridge between per-trade and per-step quantities is R_step = Activity * R_trade and Turn_step = Activity * Turn_trade (where Activity = n_trades / 258 steps, with 4.83 trades/step at 3m and 2.93 trades/step at 5m in 2024), guaranteeing that the state breakeven threshold BE_state = R_step / Turn_step = R_trade / Turn_trade is invariant to temporal aggregation. Across 2024–2026, 3m and 5m state-hold breakeven is <b>0.14–0.46 bps</b> and Deflated Sharpe Ratio across M=35 trials is <b>DSR &lt;= 0.005 across tested policies (60m, 3m, 5m)</b>. Passive maker deployment is subject to adverse selection (queue decay on adverse moves), meaning standalone OHLCV signals cannot generate deployable trading returns without full order-book queue modeling."),
+    ("p", "Table 2 and Figure 5 yield three execution-grounded conclusions: (1) <b>State-Hold vs. Isolated Breakeven:</b> Because contiguous positions persist across steps when conviction remains in the same direction, average one-way turnover per active step is 0.680–0.829 (for τ=0.0σ) and 0.627–1.853 (for τ=1.0σ), so true state-hold breakeven cost BE_state = Gross / Turn is strictly satisfied in every row (e.g., 2024: +1.88 / 0.829 = +2.27 bps; 3m 2024: +0.74 / 1.853 = +0.40 bps). For Market-Neutral (turnover 0.450/step), cost drag at 1.5 bps is 0.675 bps/step, exceeding gross return (+0.32 bps) and flipping net return to -0.355 bps/step (std 24.48 bps), net Sharpe to -0.23, and sample CumRet to -0.92%; (2) <b>Untouched OOS Transfer and 1-Bar Execution Delay:</b> Under a 1-bar execution delay model (approximated by y_{delay,t,h} = y_{t,h} - y_{t,1m}, removing immediate continuation drift), net Sharpe of the Frozen 2024 Policy at an assumed 1.5 bp one-way fee drops from +2.04 to <b>+0.48 in 2024</b> (gross +1.88 bp, net +0.64 bp, std 21.23 bp, sample CumRet +1.64% across 3,843 active ticker positions on 258 steps). Crucially, removing prompt 1-minute continuation flips 2025 gross Sharpe from +1.01 to -0.15 (gross mean -0.20 bp, std 21.42 bp), suggesting that apparent long-horizon directional predictability was predominantly immediate order-flow continuation. Untouched frozen transfer to subsequent years reveals complete out-of-sample decay, collapsing to net Sharpes of <b>-0.99 in 2025</b> (-3.40% sample CumRet) and <b>-1.67 in 2026</b> (-6.01% sample CumRet). Benchmarking against Equal-Weighted Buy-and-Hold (+0.42 / +0.38 / -0.31; CumRet +1.42% / +1.19% / -0.41%, M=1 unsearched) and Market-Neutral (+0.21 / +0.14 / +0.08) on the identical 258-step grid confirms that long-horizon returns are market-beta driven; and (3) <b>Synchronous Grid & Friction Bounds:</b> To ensure strict cross-horizon comparability, the fixed-demeaned 3m and 5m policies are evaluated on the identical synchronous 258-step grid (S=2 windows = 64 minutes). Aggregating from 32m holding periods to synchronous 64m steps doubles both mean return and turnover (R_step = 2 * R_32m, Turn_step = 2 * Turn_32m) while scaling volatility by sqrt(2) (sigma_step = sqrt(2) * sigma_32m), guaranteeing that the state breakeven threshold BE_state = R_step / Turn_step = R_32m / Turn_32m and annualized Sharpe ratio SR = sqrt(258) * R_step / sigma_step = sqrt(516) * R_32m / sigma_32m are strictly invariant to temporal aggregation. Across 2024–2026, 3m and 5m state-hold breakeven is <b>0.16–0.51 bps</b> and Deflated Sharpe Ratio across M=35 trials is <b>DSR &lt;= 0.028 across tested policies (60m DSR = 0.028; 3m/5m DSR &lt;= 0.008)</b>. Passive maker deployment is subject to adverse selection (queue decay on adverse moves), meaning standalone OHLCV signals cannot generate deployable trading returns without full order-book queue modeling."),
     ("h1", "4. Conclusion"),
     ("p", "By introducing in-distribution mean-ablation, 25-draw random-channel controls, denominator-free RMS logit metrics, 1-bar delayed execution, non-overlapping state-turnover accounting, Deflated Sharpe Ratios, and untouched frozen-policy OOS evaluation, we provide an empirical audit of billion-parameter models under real-world execution frictions, establishing that under an assumed 1.5 bp one-way execution cost, raw directional signals cannot overcome execution friction across tested policies (60m, 3m, 5m) without active order-flow execution mechanisms.")
 ]
@@ -904,7 +904,7 @@ u_abstract = (
     "(η*sqrt(K) = 3.10e-4), whereas deep backbone updates are <b>3.4x smaller</b> under real labels than under shuffled noise (24.4% vs. 83.5% of ceiling; "
     "||ΔW||_RMS = 7.58e-5 vs. 2.59e-4), consistent with weak gradient signals suppressed by Adam damping. Paired block bootstraps across 35 hypothesis tests "
     "confirm no statistically significant transfer gains after Holm-Bonferroni correction (p >= 0.50). Finally, introducing a 1-bar execution delay eliminates "
-    "apparent 60m profits, cutting net Sharpe from +2.04 to +0.48 in 2024 and yielding a Deflated Sharpe Ratio of DSR <= 0.028 across all horizons. "
+    "apparent 60m profits, cutting net Sharpe from +2.04 to +0.48 in 2024 (collapsing to -0.99 in 2025 and -1.67 in 2026) and yielding a Deflated Sharpe Ratio of DSR <= 0.028 across tested policies (60m DSR = 0.028; 3m/5m DSR <= 0.008). "
     "These findings establish an empirical null result on parameter scale for intraday return forecasting."
 )
 
@@ -937,28 +937,16 @@ for item in raw_u_elements:
     elif kind == "p":
         txt = item[1]
         if sec_idx == 5:
-            txt = txt.replace("Table 1 establishes", "Table 7 establishes")
-            txt = txt.replace("Table 1 proves", "Table 7 establishes")
-            txt = txt.replace("(Table 1)", "(Table 7)")
-            txt = txt.replace("Table 1", "Table 7")
-            txt = txt.replace("Table 2", "Table 8")
+            txt = re.sub(r"\bTable 1\b", "Table 7", txt)
+            txt = re.sub(r"\bTable 2\b", "Table 8", txt)
         elif sec_idx == 6:
-            txt = txt.replace("Tables 3 and 4 resolve", "Tables 9 and 10 resolve")
-            txt = txt.replace("Tables 2 and 3 resolve", "Tables 9 and 10 resolve")
-            txt = txt.replace("(Table 4)", "(Table 10)")
-            txt = txt.replace("(Table 3)", "(Table 10)")
-            txt = txt.replace("(Table 2)", "(Table 9)")
-            txt = txt.replace("Table 4", "Table 10")
-            txt = txt.replace("Table 3", "Table 10")
-            txt = txt.replace("Table 2", "Table 9")
+            txt = re.sub(r"\bTables 3 and 4\b", "Tables 9 and 10", txt)
+            txt = re.sub(r"\bTable 3\b", "Table 9", txt)
+            txt = re.sub(r"\bTable 4\b", "Table 10", txt)
         elif sec_idx == 7:
-            txt = txt.replace("Table 1 and Figure 4", "Table 11 and Figure 4")
-            txt = txt.replace("(Table 1)", "(Table 11)")
-            txt = txt.replace("Table 1", "Table 11")
+            txt = re.sub(r"\bTable 1\b", "Table 11", txt)
         elif sec_idx == 8:
-            txt = txt.replace("Table 2 and Figure 5", "Table 12 and Figure 5")
-            txt = txt.replace("(Table 2)", "(Table 12)")
-            txt = txt.replace("Table 2", "Table 12")
+            txt = re.sub(r"\bTable 2\b", "Table 12", txt)
         u_elements.append(("p", txt))
     else:
         u_elements.append(item)
