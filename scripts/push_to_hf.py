@@ -33,7 +33,12 @@ files_to_upload = [
     ("checkpoints/checkpoint_best.pt", "checkpoint_best.pt"),
     ("assets/architecture_schematic.png", "assets/architecture_schematic.png"),
     ("assets/training_telemetry.png", "assets/training_telemetry.png"),
-    ("assets/multi_horizon_forecast.png", "assets/multi_horizon_forecast.png")
+    ("assets/multi_horizon_forecast.png", "assets/multi_horizon_forecast.png"),
+    ("logs/round2_reviewer_audit.json", "logs/round2_reviewer_audit.json"),
+    ("papers/Paper_1_Financial_Conformer_Foundation_Model.pdf", "papers/Paper_1_Financial_Conformer_Foundation_Model.pdf"),
+    ("papers/Paper_2_Continual_Walk_Forward_Online_Adaptation.pdf", "papers/Paper_2_Continual_Walk_Forward_Online_Adaptation.pdf"),
+    ("papers/Paper_3_Mechanistic_Alpha_and_Execution_Friction.pdf", "papers/Paper_3_Mechanistic_Alpha_and_Execution_Friction.pdf"),
+    ("papers/Paper_Unified_Financial_Conformer_Monograph.pdf", "papers/Paper_Unified_Financial_Conformer_Monograph.pdf")
 ]
 
 print(f"\n⚡ Uploading {len(files_to_upload)} artifacts to Hugging Face...")
