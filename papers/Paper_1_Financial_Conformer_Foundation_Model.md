@@ -3,7 +3,7 @@
 **Suryaansh Prithvijit Singh**  
 *Lead Researcher, Airborne AI / AirborneHRS*  
 `Suryaansh@airbornehrs.in`  
-**Repository:** [github.com/Ultron09/ohlcv-transformer](https://github.com/Ultron09/ohlcv-transformer) • **Model Hub:** [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer)
+**Repository:** [github.com/AirBorneAI/ohlcv-transformer](https://github.com/AirBorneAI/ohlcv-transformer) • **Model Hub:** [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer)
 
 ---
 
@@ -254,7 +254,7 @@ As shown in Table 4, multi-epoch pre-training yields monotonic out-of-sample imp
 
 We have presented the design, mathematical formulation, pre-training telemetry, and 95,040-window out-of-sample verification of a **1,189,135,740-parameter Financial Conformer Foundation Model** trained across 14 years of 1-minute market microstructure data. Our empirical audit proves that billion-parameter hybrid convolution-attention architectures equipped with RevIN and multi-scale Inception tokenization successfully extract statistically significant, multi-horizon directional and cross-sectional alpha across future calendar years (2024–2026) while outperforming canonical momentum, mean-reversion, and drift baselines.
 
-To ensure 100% scientific reproducibility, all model source code (`models/conformer_1b.py`), evaluation and audit scripts (`scripts/tier1_scientific_audit.py`), deterministic JSON telemetry logs (`logs/pretraining_telemetry_verified.json`, `logs/oos_evaluation_results.json`, `logs/tier1_verified_audit.json`), and all five trained billion-parameter PyTorch checkpoints (`epoch1`, `epoch2`, `epoch3/latest`, `wf2024`, `wf2025`) are permanently archived at [github.com/Ultron09/ohlcv-transformer](https://github.com/Ultron09/ohlcv-transformer) and [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer).
+To ensure 100% scientific reproducibility, all model source code (`models/conformer_1b.py`), evaluation and audit scripts (`scripts/tier1_scientific_audit.py`), deterministic JSON telemetry logs (`logs/pretraining_telemetry_verified.json`, `logs/oos_evaluation_results.json`, `logs/tier1_verified_audit.json`), and all five trained billion-parameter PyTorch checkpoints (`epoch1`, `epoch2`, `epoch3/latest`, `wf2024`, `wf2025`) are permanently archived at [github.com/AirBorneAI/ohlcv-transformer](https://github.com/AirBorneAI/ohlcv-transformer) and [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer).
 
 ---
 

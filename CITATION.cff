@@ -3,8 +3,8 @@ message: "If you use this foundation model, empirical audit logs, or research ma
 title: "Scaling 1.189-Billion Parameter Financial Conformers: Empirical Foundations, Online Walk-Forward Adaptation, and Mechanistic Execution Alpha"
 version: "1.0.0"
 date-released: "2026-10-17"
-url: "https://github.com/Ultron09/ohlcv-transformer"
-repository-code: "https://github.com/Ultron09/ohlcv-transformer"
+url: "https://github.com/AirBorneAI/ohlcv-transformer"
+repository-code: "https://github.com/AirBorneAI/ohlcv-transformer"
 license: Apache-2.0
 authors:
   - family-names: "Singh"

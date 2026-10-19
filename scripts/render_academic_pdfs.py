@@ -191,7 +191,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
     story.append(Paragraph("<b>Suryaansh Prithvijit Singh</b>", st["author"]))
     story.append(Paragraph(
         "Lead Researcher, Airborne AI / AirborneHRS &bull; <i>Suryaansh@airbornehrs.in</i><br/>"
-        "Code &amp; Telemetry: <u>github.com/Ultron09/ohlcv-transformer</u> &bull; Checkpoints: <u>huggingface.co/Ultron28/ohlcv-transformer</u>",
+        "Code &amp; Telemetry: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; Checkpoints: <u>huggingface.co/Ultron28/ohlcv-transformer</u>",
         st["affil"]
     ))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))

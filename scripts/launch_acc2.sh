@@ -33,7 +33,7 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'pyarrow', 'fastpa
 
 print('⚡ 3. Cloning codebase from GitHub (configured for 2010-2023, 3 Epochs)...')
 os.system('rm -rf /content/ohlcv-transformer')
-clone_url = 'https://${GH_TOKEN}@github.com/Ultron09/ohlcv-transformer.git' if '${GH_TOKEN}' else 'https://github.com/Ultron09/ohlcv-transformer.git'
+clone_url = 'https://${GH_TOKEN}@github.com/AirBorneAI/ohlcv-transformer.git' if '${GH_TOKEN}' else 'https://github.com/AirBorneAI/ohlcv-transformer.git'
 out = subprocess.run(['git', 'clone', clone_url, '/content/ohlcv-transformer'], capture_output=True, text=True)
 print('Git clone status:', out.returncode)
 

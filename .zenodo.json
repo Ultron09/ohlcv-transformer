@@ -26,7 +26,7 @@
   "related_identifiers": [
     {
       "scheme": "url",
-      "identifier": "https://github.com/Ultron09/ohlcv-transformer",
+      "identifier": "https://github.com/AirBorneAI/ohlcv-transformer",
       "relation": "isSupplementTo",
       "resource_type": "software"
     },

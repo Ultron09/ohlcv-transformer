@@ -30,9 +30,9 @@ pipeline_tag: time-series-forecasting
 **Suryaansh Prithvijit Singh** &bull; Lead Researcher, Airborne AI / AirborneHRS  
 Email: `Suryaansh@airbornehrs.in` | GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
-[![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/Ultron09/ohlcv-transformer)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/AirBorneAI/ohlcv-transformer)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1.189B%20Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ultron09/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AirBorneAI/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
 [![Parameters](https://img.shields.io/badge/Parameters-1%2C189%2C135%2C740%20(1.189B)-crimson)](#-exact-model-architecture-audit-1189135740-parameters)
 [![Papers Available](https://img.shields.io/badge/Research%20Papers-Unified%20Monograph%20%2B%203%20Studies-purple)](#-tier-1-research-papers--unified-monograph)
 [![Context Window](https://img.shields.io/badge/Context-2%2C048%20Minutes%20(~34h)-cyan)](#-executive-summary)
@@ -144,7 +144,7 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
   year         = {2026},
   institution  = {Airborne AI / AirborneHRS},
   note         = {Lead Researcher, Suryaansh@airbornehrs.in},
-  url          = {https://github.com/Ultron09/ohlcv-transformer}
+  url          = {https://github.com/AirBorneAI/ohlcv-transformer}
 }
 ```
 
