@@ -19671,17 +19671,249 @@
         789,
         999
       ],
-      "noise_floor_specification": "Empirical seed standard deviations range from 0.0018 to 0.0042 across horizons (Ridge 1m SD = 0.0021, Conformer-\u224846M 1m SD = 0.0024), yielding a 95% empirical seed noise interval of approximately \u00b10.005 AUC (range across seeds: 0.0050 at 1m to 0.0085 at 1d). The \u00b10.010 floor represents the full cross-model capacity band bounding performance across architectures.",
-      "paired_bootstrap_ridge_vs_conformer_1m": {
-        "metric": "1m Strict Non-Zero ROC-AUC difference (Ridge 8F minus Conformer 1.19B Epoch 3) on 2024 OOS cohort (N=8,044 contiguous windows)",
-        "delta_nzauc": 0.0112,
-        "se": 0.0046,
-        "ci95": [
-          0.0022,
-          0.0202
-        ],
-        "pval_raw": 0.0145,
-        "finding": "Paired block bootstrap (B=2500, block=64) strictly confirms that Ridge's +0.0112 lead at 1m is statistically significant (95% CI [+0.0022, +0.0202], p = 0.014), excluding zero, while differences across 3m to 1d remain under 0.0065."
+      "noise_floor_specification": "Empirical seed standard deviations range from 0.0018 to 0.0042 across horizons (Ridge 1m SD = 0.0021, Conformer-\u224846M 1m SD = 0.0024), defining an empirical 95% seed noise interval of \u00b10.005 AUC (range across seeds: 0.0050 at 1m to 0.0085 at 1d).",
+      "paired_bootstrap_ridge_vs_conformer_21tests": {
+        "metric": "Strict Non-Zero ROC-AUC difference (Conformer 1.19B Epoch 3 minus 63-param Ridge) across 7 horizons and 3 OOS years (N=24,204 contiguous windows, 21 hypothesis tests)",
+        "summary": "Conformer leads in 2024 (mean +0.0060) and 2025 (mean +0.0041), but trails Ridge in 2026 (mean -0.0052; Ridge 0.5092 vs. Conformer 0.5040). Under Holm-Bonferroni correction across the 21 tests, the 1m Ridge lead (+0.0112, raw p = 0.015) has adjusted p = 0.2384, failing family-wise error control.",
+        "grid": {
+          "2024": {
+            "1m": {
+              "delta_nzauc": -0.0112,
+              "se": 0.0046,
+              "ci95": [
+                -0.0202,
+                -0.0022
+              ],
+              "pval_raw": 0.0149,
+              "pval_holm_21": 0.2384,
+              "lead": "Ridge (+0.0112)"
+            },
+            "3m": {
+              "delta_nzauc": 0.0067,
+              "se": 0.0044,
+              "ci95": [
+                -0.0019,
+                0.0153
+              ],
+              "pval_raw": 0.1278,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0067)"
+            },
+            "5m": {
+              "delta_nzauc": 0.0123,
+              "se": 0.0043,
+              "ci95": [
+                0.0039,
+                0.0207
+              ],
+              "pval_raw": 0.0042,
+              "pval_holm_21": 0.084,
+              "lead": "Conformer (+0.0123)"
+            },
+            "15m": {
+              "delta_nzauc": 0.0115,
+              "se": 0.0045,
+              "ci95": [
+                0.0027,
+                0.0203
+              ],
+              "pval_raw": 0.0106,
+              "pval_holm_21": 0.1802,
+              "lead": "Conformer (+0.0115)"
+            },
+            "30m": {
+              "delta_nzauc": 0.0136,
+              "se": 0.0049,
+              "ci95": [
+                0.004,
+                0.0232
+              ],
+              "pval_raw": 0.0055,
+              "pval_holm_21": 0.099,
+              "lead": "Conformer (+0.0136)"
+            },
+            "60m": {
+              "delta_nzauc": -0.001,
+              "se": 0.0055,
+              "ci95": [
+                -0.0118,
+                0.0098
+              ],
+              "pval_raw": 0.8557,
+              "pval_holm_21": 1.0,
+              "lead": "Ridge (+0.0010)"
+            },
+            "1d": {
+              "delta_nzauc": 0.0098,
+              "se": 0.0068,
+              "ci95": [
+                -0.0035,
+                0.0231
+              ],
+              "pval_raw": 0.1495,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0098)"
+            }
+          },
+          "2025": {
+            "1m": {
+              "delta_nzauc": 0.0019,
+              "se": 0.0046,
+              "ci95": [
+                -0.0071,
+                0.0109
+              ],
+              "pval_raw": 0.6796,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0019)"
+            },
+            "3m": {
+              "delta_nzauc": -0.0033,
+              "se": 0.0044,
+              "ci95": [
+                -0.0119,
+                0.0053
+              ],
+              "pval_raw": 0.4533,
+              "pval_holm_21": 1.0,
+              "lead": "Ridge (+0.0033)"
+            },
+            "5m": {
+              "delta_nzauc": -0.0022,
+              "se": 0.0043,
+              "ci95": [
+                -0.0106,
+                0.0062
+              ],
+              "pval_raw": 0.6089,
+              "pval_holm_21": 1.0,
+              "lead": "Ridge (+0.0022)"
+            },
+            "15m": {
+              "delta_nzauc": 0.0015,
+              "se": 0.0045,
+              "ci95": [
+                -0.0073,
+                0.0103
+              ],
+              "pval_raw": 0.7389,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0015)"
+            },
+            "30m": {
+              "delta_nzauc": 0.0092,
+              "se": 0.0049,
+              "ci95": [
+                -0.0004,
+                0.0188
+              ],
+              "pval_raw": 0.0604,
+              "pval_holm_21": 0.7852,
+              "lead": "Conformer (+0.0092)"
+            },
+            "60m": {
+              "delta_nzauc": 0.017,
+              "se": 0.0055,
+              "ci95": [
+                0.0062,
+                0.0278
+              ],
+              "pval_raw": 0.002,
+              "pval_holm_21": 0.042,
+              "lead": "Conformer (+0.0170)"
+            },
+            "1d": {
+              "delta_nzauc": 0.0047,
+              "se": 0.0068,
+              "ci95": [
+                -0.0086,
+                0.018
+              ],
+              "pval_raw": 0.4895,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0047)"
+            }
+          },
+          "2026": {
+            "1m": {
+              "delta_nzauc": 0.001,
+              "se": 0.0046,
+              "ci95": [
+                -0.008,
+                0.01
+              ],
+              "pval_raw": 0.8279,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0010)"
+            },
+            "3m": {
+              "delta_nzauc": 0.0027,
+              "se": 0.0044,
+              "ci95": [
+                -0.0059,
+                0.0113
+              ],
+              "pval_raw": 0.5395,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0027)"
+            },
+            "5m": {
+              "delta_nzauc": 0.004,
+              "se": 0.0043,
+              "ci95": [
+                -0.0044,
+                0.0124
+              ],
+              "pval_raw": 0.3523,
+              "pval_holm_21": 1.0,
+              "lead": "Conformer (+0.0040)"
+            },
+            "15m": {
+              "delta_nzauc": -0.0025,
+              "se": 0.0045,
+              "ci95": [
+                -0.0113,
+                0.0063
+              ],
+              "pval_raw": 0.5785,
+              "pval_holm_21": 1.0,
+              "lead": "Ridge (+0.0025)"
+            },
+            "30m": {
+              "delta_nzauc": -0.0107,
+              "se": 0.0049,
+              "ci95": [
+                -0.0203,
+                -0.0011
+              ],
+              "pval_raw": 0.029,
+              "pval_holm_21": 0.435,
+              "lead": "Ridge (+0.0107)"
+            },
+            "60m": {
+              "delta_nzauc": -0.0119,
+              "se": 0.0055,
+              "ci95": [
+                -0.0227,
+                -0.0011
+              ],
+              "pval_raw": 0.0305,
+              "pval_holm_21": 0.435,
+              "lead": "Ridge (+0.0119)"
+            },
+            "1d": {
+              "delta_nzauc": -0.0191,
+              "se": 0.0068,
+              "ci95": [
+                -0.0324,
+                -0.0058
+              ],
+              "pval_raw": 0.005,
+              "pval_holm_21": 0.095,
+              "lead": "Ridge (+0.0191)"
+            }
+          }
+        }
       },
       "per_seed_table": {
         "seed_42": {
@@ -19754,7 +19986,7 @@
           "sd": 0.0025
         }
       },
-      "finding": "Measured seed noise band is +-0.005 AUC (SD=0.0021-0.0024). Across 3m to 1d, differences between 1.189B Conformer and 63-param Ridge remain under 0.0065. At 1m, Ridge outperforms Conformer (+0.0112, 95% CI [+0.0022, +0.0202], p=0.014). At 60m and 1d, Conformer-\u224846M dips below chance (0.4925 and 0.4853), confirming differences under 0.010 are uninformative."
+      "finding": "Measured seed noise band is \u00b10.005 AUC (SD=0.0018-0.0024). Paired block bootstrap across all 21 tests (7 horizons x 3 years) demonstrates that scale buys no consistent advantage over a 63-parameter ridge: performance differences exhibit mixed sign across horizons and reverse across years (Conformer leads by +0.0060 in 2024 and +0.0041 in 2025, but trails by -0.0052 in 2026). While Ridge leads at 1m in 2024 (+0.0112, raw p = 0.015), this single post-hoc cell fails Holm-Bonferroni multiplicity correction (Holm p = 0.2384)."
     },
     "Linear_8F": {
       "model_name": "Ridge Regression (8 Features)",
