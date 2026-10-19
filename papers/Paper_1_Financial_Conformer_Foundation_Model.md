@@ -3,7 +3,7 @@
 **Suryaansh Prithvijit Singh**  
 *Lead Researcher, Airborne AI / AirborneHRS*  
 `Suryaansh@airbornehrs.in`  
-**Repository:** [github.com/AirBorneAI/ohlcv-transformer](https://github.com/AirBorneAI/ohlcv-transformer) • **Model Hub:** [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer)
+**Repository:** [github.com/AirBorneAI/ohlcv-transformer](https://github.com/AirBorneAI/ohlcv-transformer) • **Model Hub:** [huggingface.co/Ultron28/ohlcv-transformer](https://huggingface.co/Ultron28/ohlcv-transformer) • **DOI:** [10.5281/zenodo.23466965](https://doi.org/10.5281/zenodo.23466965)
 
 ---
 

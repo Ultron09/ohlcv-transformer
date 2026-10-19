@@ -30,6 +30,7 @@ pipeline_tag: time-series-forecasting
 **Suryaansh Prithvijit Singh** &bull; Lead Researcher, Airborne AI / AirborneHRS  
 Email: `Suryaansh@airbornehrs.in` | GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
+[![DOI](https://zenodo.org/badge/1425150644.svg)](https://doi.org/10.5281/zenodo.23466965)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/AirBorneAI/ohlcv-transformer)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1.189B%20Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AirBorneAI/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
@@ -143,8 +144,9 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
   title        = {The 1.189-Billion Parameter Financial Conformer: A Unified Empirical Audit of Pre-Training Scaling, Base-Rate Calibration, Continual Walk-Forward Geometry, Controlled Receptive-Field Ablation, and Non-Overlapping Execution Economics},
   year         = {2026},
   institution  = {Airborne AI / AirborneHRS},
-  note         = {Lead Researcher, Suryaansh@airbornehrs.in},
-  url          = {https://github.com/AirBorneAI/ohlcv-transformer}
+  doi          = {10.5281/zenodo.23466965},
+  url          = {https://doi.org/10.5281/zenodo.23466965},
+  note         = {Lead Researcher, Suryaansh@airbornehrs.in}
 }
 ```
 
