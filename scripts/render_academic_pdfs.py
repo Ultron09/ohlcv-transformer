@@ -189,19 +189,22 @@ def make_figure_block(st, fig_path, caption_text, width=500, height=None):
     return KeepTogether([Spacer(1, 3), img, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
 
 
-def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references):
+def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references, author=None, affil=None):
     raw_tmp = filename + ".raw.pdf"
     doc = SimpleDocTemplate(raw_tmp, pagesize=letter, leftMargin=50, rightMargin=50, topMargin=50, bottomMargin=50)
     st = build_styles()
     story = []
 
     story.append(Paragraph(title, st["title"]))
-    story.append(Paragraph("<b>Suryaansh Prithvijit Singh</b>", st["author"]))
-    story.append(Paragraph(
-        "Lead Researcher, Airborne AI / AirborneHRS &bull; <i>Suryaansh@airbornehrs.in</i><br/>"
-        "Code &amp; Telemetry: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; Checkpoints: <u>huggingface.co/Ultron28/ohlcv-transformer</u> &bull; DOI: <u>10.5281/zenodo.23466965</u>",
-        st["affil"]
-    ))
+    if author is None:
+        author = "<b>Suryaansh Prithvijit Singh</b>"
+    if affil is None:
+        affil = (
+            "Lead Researcher, Airborne AI / AirborneHRS &bull; <i>Suryaansh@airbornehrs.in</i><br/>"
+            "Code &amp; Telemetry: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; Checkpoints: <u>huggingface.co/Ultron28/ohlcv-transformer</u> &bull; DOI: <u>10.5281/zenodo.23466965</u>"
+        )
+    story.append(Paragraph(author, st["author"]))
+    story.append(Paragraph(affil, st["affil"]))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
 
     abs_box_content = [
@@ -1024,4 +1027,37 @@ compile_paper(
     ]
 )
 
-print("\n🏆 All 4 Peer-Review-Hardened PDF-1.7 Manuscripts Compiled & Copied to /home/ultron/Downloads/paper/!")
+# Also compile an Anonymized version for double-blind submission tracks
+compile_paper(
+    filename="papers/Paper_Unified_Financial_Conformer_Monograph_Anonymous.pdf",
+    running_header="Dual-Blind Review Submission // A Null Result on Scale in the 1.189B Financial Conformer",
+    title="A Null Result on Scale in Intraday Return Prediction: An Empirical Audit of Pre-Training Dynamics, Base-Rate Calibration, Walk-Forward Drift, Controlled Kernel Ablation, and Non-Overlapping Execution Economics in the 1.189B Financial Conformer",
+    keywords="Financial Foundation Models, Conformer Architecture, Base-Rate Calibration, Continual Walk-Forward Learning, Controlled Mechanistic Ablation, Deflated Sharpe Ratio.",
+    abstract_text=u_abstract,
+    elements=u_elements,
+    references=[
+        "Vaswani, A., et al. (2017). Attention is all you need. NeurIPS, 30, 5998–6008.",
+        "Gulati, A., et al. (2020). Conformer: Convolution-augmented transformer for speech recognition. Interspeech, 5036–5040.",
+        "Ainslie, J., et al. (2023). GQA: Training generalized multi-query transformer models from multi-head checkpoints. EMNLP.",
+        "Su, J., et al. (2024). RoFormer: Enhanced transformer with rotary position embedding. Neurocomputing, 568, 127063.",
+        "Zhang, B., & Sennrich, R. (2019). Root mean square layer normalization. NeurIPS, 32.",
+        "Shazeer, N. (2020). GLU variants improve transformer. arXiv:2002.05202.",
+        "Kim, T., et al. (2022). Reversible instance normalization for accurate time-series forecasting (RevIN). ICLR.",
+        "Cont, R. (2001). Empirical properties of asset returns: stylized facts and statistical issues. Quantitative Finance, 1(2), 223–236.",
+        "Sirignano, J., & Cont, R. (2019). Universal features of price formation in financial markets. Quantitative Finance, 19(9), 1449–1459.",
+        "Zhang, Z., Zohren, S., & Roberts, S. (2019). DeepLOB: Deep convolutional neural networks for limit order books. IEEE TSP, 67(11), 3001–3012.",
+        "Bouchaud, J. P., et al. (2018). Trades, quotes and prices: financial markets under the microscope. Cambridge University Press.",
+        "Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. The Review of Financial Studies, 33(5), 2223–2273.",
+        "Kelly, B., Malamud, S., & Zhou, K. (2024). The virtue of complexity in return prediction. The Journal of Finance, 79(1), 459–503.",
+        "Kirkpatrick, J., et al. (2017). Overcoming catastrophic forgetting in neural networks (EWC). PNAS, 114(13), 3521–3526.",
+        "Lee, Y., et al. (2023). Surgical fine-tuning improves adaptation to distribution shifts. ICLR.",
+        "Kunsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. The Annals of Statistics, 17(3), 1217–1241.",
+        "Gârleanu, N., & Pedersen, L. H. (2013). Dynamic trading with predictable returns and transaction costs. The Journal of Finance, 68(6), 2309–2340.",
+        "Bailey, D. H., & López de Prado, M. (2014). The deflated Sharpe ratio: correcting for selection bias, backtest overfitting, and non-normality. Journal of Portfolio Management, 40(5), 94–107.",
+        "López de Prado, M. (2018). Advances in financial machine learning. John Wiley & Sons."
+    ],
+    author="<b>Anonymous Author(s)</b>",
+    affil="<i>Anonymous Institution &bull; Dual-Blind Review Track</i><br/>Code, trained checkpoints, and evaluation telemetry are hosted in the anonymous submission repository."
+)
+
+print("\n🏆 All 5 Peer-Review-Hardened PDF-1.7 Manuscripts Compiled & Copied to /home/ultron/Downloads/paper/!")
