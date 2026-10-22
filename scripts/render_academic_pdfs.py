@@ -94,22 +94,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setAuthor("Suryaansh Prithvijit Singh")
         self.setSubject("Quantitative Finance & Billion-Parameter Financial Foundation Models")
         self.setCreator("Airborne Research")
-        self.setFont("DejaVuSerif", 8.0)
-        self.setFillColor(colors.HexColor("#475569"))
-
-        if self._pageNumber > 1:
-            self.drawString(50, 752, getattr(self, "running_header", "Airborne Research // Quantitative Foundation Models"))
-            self.drawRightString(letter[0] - 50, 752, "Preprint (2026)")
-            self.setStrokeColor(colors.HexColor("#CBD5E1"))
-            self.setLineWidth(0.5)
-            self.line(50, 746, letter[0] - 50, 746)
-
-        self.setStrokeColor(colors.HexColor("#CBD5E1"))
-        self.setLineWidth(0.5)
-        self.line(50, 44, letter[0] - 50, 44)
-        footer_str = getattr(self, "footer_text", "Singh, Shelke, Pawar • Airborne & Universal AI University")
-        self.drawString(50, 31, footer_str)
-        self.drawRightString(letter[0] - 50, 31, f"Page {self._pageNumber} of {page_count}")
+        # Header and footer suppressed per operator layout specification
         self.restoreState()
 
 
@@ -119,8 +104,12 @@ def build_styles():
         "title": ParagraphStyle('DocTitle', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=13.5, leading=17.5, textColor=colors.HexColor("#0F172A"), spaceAfter=8),
         "author": ParagraphStyle('AuthorStyle', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=10.5, leading=14, textColor=colors.HexColor("#1E3A8A")),
         "affil": ParagraphStyle('AffilStyle', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=8.8, leading=12.5, textColor=colors.HexColor("#334155"), spaceAfter=10),
-        "abs_head": ParagraphStyle('AbstractHeading', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=9.5, leading=12.5, textColor=colors.HexColor("#0F766E"), spaceAfter=4),
-        "abs_body": ParagraphStyle('AbstractBody', parent=styles['Normal'], fontName='DejaVuSerif-Italic', fontSize=8.5, leading=12.2, textColor=colors.HexColor("#1E293B")),
+        "auth_names": ParagraphStyle('AuthNames', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=10.0, leading=13.5, textColor=colors.HexColor("#1E3A8A"), alignment=1, spaceAfter=2),
+        "auth_affils": ParagraphStyle('AuthAffils', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=8.5, leading=11.5, textColor=colors.HexColor("#334155"), alignment=1, spaceAfter=2),
+        "auth_emails": ParagraphStyle('AuthEmails', parent=styles['Normal'], fontName='DejaVuSerif-Italic', fontSize=7.8, leading=10.5, textColor=colors.HexColor("#475569"), alignment=1, spaceAfter=4),
+        "abs_head": ParagraphStyle('AbstractHeading', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=9.5, leading=12.5, textColor=colors.HexColor("#0F766E"), spaceAfter=3),
+        "abs_body": ParagraphStyle('AbstractBody', parent=styles['Normal'], fontName='DejaVuSerif-Italic', fontSize=8.5, leading=12.2, textColor=colors.HexColor("#1E293B"), spaceAfter=3),
+        "abs_keywords": ParagraphStyle('AbstractKeywords', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=8.2, leading=11.5, textColor=colors.HexColor("#334155"), spaceAfter=6),
         "h1": ParagraphStyle('Heading1_Custom', parent=styles['Heading1'], fontName='DejaVuSerif-Bold', fontSize=11.0, leading=14.2, textColor=colors.HexColor("#0F172A"), spaceBefore=11, spaceAfter=4, keepWithNext=True),
         "h2": ParagraphStyle('Heading2_Custom', parent=styles['Heading2'], fontName='DejaVuSerif-BoldItalic', fontSize=9.8, leading=12.8, textColor=colors.HexColor("#1E3A8A"), spaceBefore=7, spaceAfter=3, keepWithNext=True),
         "body": ParagraphStyle('Body_Custom', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=8.8, leading=12.8, textColor=colors.HexColor("#0F172A"), spaceAfter=4.5),
@@ -398,63 +387,35 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
             story.append(Paragraph(affil, st["affil"]))
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
     else:
-        cell_suryaansh = [
-            Paragraph("<b>Suryaansh Prithvijit Singh</b><sup>*</sup>", st["auth_name"]),
-            Spacer(1, 2),
-            Paragraph("Airborne<br/>Universal AI University", st["auth_affil"]),
-            Spacer(1, 2),
-            Paragraph("<i>Suryaansh@airbornehrs.in</i><br/><i>Suryaansh.singh@universalai.in</i>", st["auth_email"])
-        ]
-        cell_sonya = [
-            Paragraph("<b>Sonya Shelke</b>", st["auth_name"]),
-            Spacer(1, 2),
-            Paragraph("Airborne<br/>Universal AI University", st["auth_affil"]),
-            Spacer(1, 2),
-            Paragraph("<i>Sonya@airbornehrs.in</i><br/><i>Sonia.shelke@universalai.in</i>", st["auth_email"])
-        ]
-        cell_shivaji = [
-            Paragraph("<b>Dr. Shivaji Pawar</b>", st["auth_name"]),
-            Spacer(1, 2),
-            Paragraph("Universal AI University<br/>&nbsp;", st["auth_affil"]),
-            Spacer(1, 2),
-            Paragraph("<i>shivaji.pawar@universalai.in</i><br/>&nbsp;", st["auth_email"])
-        ]
-        t_auth = Table([[cell_suryaansh, cell_sonya, cell_shivaji]], colWidths=[172, 168, 172])
-        t_auth.setStyle(TableStyle([
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 2),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 2),
-            ('TOPPADDING', (0, 0), (-1, -1), 2),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ]))
-        story.append(t_auth)
-        story.append(Spacer(1, 4))
+        story.append(Spacer(1, 2))
+        story.append(Paragraph(
+            "<b>Suryaansh Prithvijit Singh</b><sup>*1,2</sup> &nbsp;|&nbsp; "
+            "<b>Sonya Shelke</b><sup>1,2</sup> &nbsp;|&nbsp; "
+            "<b>Dr. Shivaji Pawar</b><sup>2</sup>",
+            st["auth_names"]
+        ))
+        story.append(Paragraph(
+            "<sup>1</sup>Airborne &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University",
+            st["auth_affils"]
+        ))
+        story.append(Paragraph(
+            "<i>Suryaansh@airbornehrs.in</i>, <i>Suryaansh.singh@universalai.in</i> &nbsp;|&nbsp; "
+            "<i>Sonya@airbornehrs.in</i>, <i>Sonia.shelke@universalai.in</i> &nbsp;|&nbsp; "
+            "<i>shivaji.pawar@universalai.in</i>",
+            st["auth_emails"]
+        ))
         meta_str = (
             "<sup>*</sup>Lead Researcher &amp; Corresponding Author &nbsp;&bull;&nbsp; "
             "Code: <u>github.com/AirBorneAI/ohlcv-transformer</u> &nbsp;&bull;&nbsp; "
             "DOI:&nbsp;<u>10.5281/zenodo.23466965</u>"
         )
         story.append(Paragraph(meta_str, st["auth_meta"]))
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=2, spaceAfter=7))
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=2, spaceAfter=8))
 
-    abs_box_content = [
-        Paragraph("ABSTRACT", st["abs_head"]),
-        Paragraph(format_inline_math(abstract_text), st["abs_body"]),
-        Spacer(1, 4),
-        Paragraph(f"<b>Keywords:</b> {keywords}", st["abs_body"])
-    ]
-    t_abs = Table([[abs_box_content]], colWidths=[letter[0] - 100])
-    t_abs.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-        ('BOX', (0, 0), (-1, -1), 0.75, colors.HexColor("#CBD5E1")),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('LEFTPADDING', (0, 0), (-1, -1), 9),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 9),
-    ]))
-    story.append(t_abs)
-    story.append(Spacer(1, 7))
+    story.append(Paragraph("<b>ABSTRACT</b>", st["abs_head"]))
+    story.append(Paragraph(format_inline_math(abstract_text), st["abs_body"]))
+    story.append(Paragraph(f"<b>Keywords:</b> {keywords}", st["abs_keywords"]))
+    story.append(Spacer(1, 6))
 
     for item in elements:
         kind = item[0]
