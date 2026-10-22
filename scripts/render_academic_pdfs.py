@@ -824,7 +824,7 @@ p1_elements = [
 
 compile_paper(
     filename="papers/Paper_1_Financial_Conformer_Foundation_Model.pdf",
-    running_header="Airborne AI // A Null Result on Scale in the 1.189B Financial Conformer",
+    running_header="Airborne // A Null Result on Scale in the 1.189B Financial Conformer",
     title="A Null Result on Scale in 1.189B Financial Conformers: Pre-Training Dynamics, Flat-Bar Base-Rate Calibration, and Multi-Horizon Capacity Baselines in Market Microstructure",
     keywords="Financial Foundation Models, Conformer Architecture, Market Microstructure, Flat-Bar Base-Rate Calibration, Non-Zero ROC-AUC.",
     abstract_text=p1_abstract,
@@ -884,7 +884,7 @@ p2_elements = [
 
 compile_paper(
     filename="papers/Paper_2_Continual_Walk_Forward_Online_Adaptation.pdf",
-    running_header="Airborne AI // Exact Cosine Geometry, Pre-2024 Stress Forgetting & Bootstrap CIs",
+    running_header="Airborne // Exact Cosine Geometry, Pre-2024 Stress Forgetting & Bootstrap CIs",
     title="Continual Walk-Forward Adaptation in 1.189B Financial Conformers: Exact Cosine Geometry, Adam Plasticity Arithmetic, and Pre-2024 Crisis Forgetting Audits",
     keywords="Continual Learning, Catastrophic Forgetting, Exact Cosine Similarity, Adam Plasticity Hierarchy, Block-Bootstrap Confidence Intervals.",
     abstract_text=p2_abstract,
@@ -944,7 +944,7 @@ p3_elements = [
 
 compile_paper(
     filename="papers/Paper_3_Mechanistic_Alpha_and_Execution_Friction.pdf",
-    running_header="Airborne AI // Controlled Mechanistic Ablation & Non-Overlapping Frozen-Policy Backtest",
+    running_header="Airborne // Controlled Mechanistic Ablation & Non-Overlapping Frozen-Policy Backtest",
     title="Mechanistic Interpretability and Non-Overlapping Execution Economics in 1.189B Financial Conformers: Controlled Kernel Ablations, Denominator Decomposition, and Deflated Sharpe Audits",
     keywords="Mechanistic Interpretability, In-Distribution Mean-Ablation, Denominator Effect, Non-Overlapping Backtest, Deflated Sharpe Ratio.",
     abstract_text=p3_abstract,
@@ -1041,7 +1041,7 @@ for item in raw_u_elements:
 
 compile_paper(
     filename="papers/Paper_Unified_Financial_Conformer_Monograph.pdf",
-    running_header="Airborne AI // A Null Result on Scale in the 1.189B Financial Conformer",
+    running_header="Airborne // A Null Result on Scale in the 1.189B Financial Conformer",
     title="A Null Result on Scale in Intraday Return Prediction: An Empirical Audit of Pre-Training Dynamics, Base-Rate Calibration, Walk-Forward Drift, Controlled Kernel Ablation, and Non-Overlapping Execution Economics in the 1.189B Financial Conformer",
     keywords="Financial Foundation Models, Conformer Architecture, Base-Rate Calibration, Continual Walk-Forward Learning, Controlled Mechanistic Ablation, Deflated Sharpe Ratio.",
     abstract_text=u_abstract,
