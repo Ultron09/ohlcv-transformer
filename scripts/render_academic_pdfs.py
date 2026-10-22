@@ -385,7 +385,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
         story.append(Paragraph(author, st["author"]))
         if affil:
             story.append(Paragraph(affil, st["affil"]))
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
+        story.append(Spacer(1, 8))
     else:
         story.append(Spacer(1, 2))
         story.append(Paragraph(
@@ -410,7 +410,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
             "DOI:&nbsp;<u>10.5281/zenodo.23466965</u>"
         )
         story.append(Paragraph(meta_str, st["auth_meta"]))
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=2, spaceAfter=8))
+        story.append(Spacer(1, 8))
 
     story.append(Paragraph("<b>ABSTRACT</b>", st["abs_head"]))
     story.append(Paragraph(format_inline_math(abstract_text), st["abs_body"]))
@@ -422,7 +422,6 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
         payload = item[1] if len(item) == 2 else item[1:]
         if kind == "h1":
             story.append(Paragraph(payload, st["h1"]))
-            story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#CBD5E1"), spaceBefore=1, spaceAfter=4))
         elif kind == "h2":
             story.append(Paragraph(payload, st["h2"]))
         elif kind == "p":
@@ -440,7 +439,6 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
             story.append(make_figure_block(st, fpath, cap))
 
     story.append(Paragraph("References", st["h1"]))
-    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#CBD5E1"), spaceBefore=1, spaceAfter=4))
     for idx, ref_str in enumerate(references, 1):
         story.append(Paragraph(f"[{idx}] {ref_str}", st["ref"]))
 
