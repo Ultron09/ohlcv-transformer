@@ -134,17 +134,51 @@ def build_styles():
     }
 
 
+def get_equation_image(eq_txt):
+    if "clip" in eq_txt:
+        return "papers/figures/equations/eq1_features.png"
+    elif "Concat" in eq_txt or "Conv1D" in eq_txt:
+        return "papers/figures/equations/eq2_tokenizer.png"
+    elif "W_down" in eq_txt or "H_conv" in eq_txt:
+        return "papers/figures/equations/eq3_conformer.png"
+    elif "L_Total" in eq_txt or "Huber" in eq_txt:
+        return "papers/figures/equations/eq4_loss.png"
+    elif "z_cal" in eq_txt or "NZAUC" in eq_txt:
+        return "papers/figures/equations/eq5_cal_auc.png"
+    elif "cos_exact" in eq_txt:
+        return "papers/figures/equations/eq6_law_cosines.png"
+    elif "Delta W_m" in eq_txt or "delta_F" in eq_txt:
+        return "papers/figures/equations/eq7_rms_decomp.png"
+    elif "L2_raw" in eq_txt:
+        return "papers/figures/equations/eq8_ablation_l2.png"
+    elif "Turnover" in eq_txt or "R_{p,t}" in eq_txt or "BE_state" in eq_txt or "mean(R_gr" in eq_txt:
+        return "papers/figures/equations/eq9_backtest_sr.png"
+    return None
+
+
 def make_eq_block(st, eq_text, eq_num):
-    safe_eq = eq_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    t = Table([[Paragraph(safe_eq, st["eq"]), Paragraph(f"({eq_num})", st["eq_num"])]], colWidths=[letter[0] - 145, 45])
+    eq_img_path = get_equation_image(eq_text)
+    if eq_img_path and os.path.exists(eq_img_path):
+        with PILImage.open(eq_img_path) as im:
+            w, h = im.size
+            max_w = letter[0] - 150
+            scale = min(1.0, max_w / (w / 3.0))
+            img_w = (w / 3.0) * scale
+            img_h = (h / 3.0) * scale
+        eq_flowable = Image(eq_img_path, width=img_w, height=img_h)
+    else:
+        safe_eq = eq_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        eq_flowable = Paragraph(safe_eq, st["eq"])
+
+    t = Table([[eq_flowable, Paragraph(f"({eq_num})", st["eq_num"])]], colWidths=[letter[0] - 145, 45])
     t.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
         ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 4.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4.5),
-        ('LEFTPADDING', (0, 0), (-1, -1), 7),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 7),
+        ('TOPPADDING', (0, 0), (-1, -1), 3.5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
     ]))
     return KeepTogether([Spacer(1, 2), t, Spacer(1, 4)])
 
@@ -176,7 +210,7 @@ def make_table_block(st, raw_rows, caption_text, col_widths=None):
     return KeepTogether([Spacer(1, 3), t, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
 
 
-def make_figure_block(st, fig_path, caption_text, width=500, height=None):
+def make_figure_block(st, fig_path, caption_text, width=512, height=None):
     if not os.path.exists(fig_path):
         return Spacer(1, 1)
     if height is None:
@@ -187,7 +221,7 @@ def make_figure_block(st, fig_path, caption_text, width=500, height=None):
         except Exception:
             height = 184
     img = Image(fig_path, width=width, height=height)
-    return KeepTogether([Spacer(1, 3), img, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
+    return KeepTogether([Spacer(1, 4), img, Paragraph(caption_text, st["caption"]), Spacer(1, 4)])
 
 
 def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references, author=None, affil=None, footer_text=None):
@@ -478,7 +512,7 @@ TBL_RIDGE_BOOTSTRAP.append([
 
 # Table P2-1: Exact Global Inner-Product Cosine Similarity, Lower Bound & RMS Weight vs RMS Update Arithmetic
 TBL_FROB_EXACT = [
-    ["Subsystem / Module", "Params", "Ep1->Ep3 δ_F", "Ep3->WF24 δ_F", "WF24->WF25 δ_F", "Ep3->WF25 δ_F", "Ep3->WF24 Exact Cos (≥ √(1-δ²))", "||W||_RMS", "||ΔW_24||_RMS"]
+    ["Subsystem / Module", "Params", "Ep1→Ep3 δ_F", "Ep3→WF24 δ_F", "WF24→WF25 δ_F", "Ep3→WF25 δ_F", "Exact Cos (≥ √(1-δ²))", "‖W‖_RMS", "‖ΔW‖_RMS"]
 ]
 for m_key, m_lbl in [
     ("inception_tokenizer", "Inception Tokenizer"),
@@ -768,7 +802,7 @@ p1_elements = [
     ("eq", "H^(l) = H_conv^(l) + ( SiLU(RMSNorm(H_conv^(l)) * W_gate) (x) (RMSNorm(H_conv^(l)) * W_up) ) * W_down,   l = 1..20", "3"),
     ("p", "The final causal token h_512 = RMSNorm(H^(20)_512) feeds two 2-layer MLPs (2048 -> 1024 -> 7) producing return forecasts y_hat_{t,h} and directional logits z_{t,h} across H=7 horizons h in {1m, 3m, 5m, 15m, 30m, 60m, 390m (1d)}, trained under joint Huber (δ=0.01) and Binary Cross-Entropy (λ_dir=0.5) loss:"),
     ("eq", "L_Total = (1/7) * sum_h Huber_{0.01}(y_hat_{t,h}, y_{t,h}) + 0.5 * (1/7) * sum_h BCEWithLogits(z_{t,h}, I(y_{t,h} > 0))", "4"),
-    ("tbl", (TBL_ARCH, "Table 1: Exact tensor-by-tensor parameter audit of the 1,189,135,740-parameter Financial Conformer (283 parameter tensors, reconciles exactly).", [118, 132, 56, 48, 66, 42])),
+    ("tbl", (TBL_ARCH, "Table 1: Exact tensor-by-tensor parameter audit of the 1,189,135,740-parameter Financial Conformer (283 parameter tensors, reconciles exactly).", [122, 150, 60, 48, 74, 52])),
     ("fig", ("papers/figures/fig1_architecture_schematic.png", "Figure 1: Architectural schematic of the 1,189,135,740-parameter Financial Conformer Foundation Model. (1) Stationary Microstructure Feature Engine mapping raw 1m OHLCV bars into R^8. (2) Multi-Scale Inception Tokenizer with 6 parallel 1D convolution branches (K in {3, 7, 15, 31, 63, 127}) projecting 2,046 channels into 512 causal patch tokens in R^2048. (3) 20 Conformer Blocks with Pre-RMSNorm, Grouped-Query Attention (GQA, 16Q/8KV), RoPE, Depthwise Separable Conv (K=7), and SwiGLU FFN (d_ff=5504). (4) Dual Multi-Horizon Prediction Heads producing return forecasts y_hat_{t,h} (Huber) and directional logits z_{t,h} (BCE) across 7 horizons.")),
     ("h1", "3. Pre-Training Convergence & Loss Variance Contraction (2010–2023)"),
     ("fig", ("papers/figures/fig1_pretraining_curves.png", "Figure 2: Empirical pre-training telemetry across 855 logged steps (Steps 320–15,030). (a) Joint loss tracks below the empirical base-rate BCE floor (0.3459) with -15.2% variance contraction across epochs. (b) In-sample multi-horizon directional accuracy stabilizes around 53.2%.")),
@@ -837,7 +871,7 @@ p2_elements = [
     ("p", "To separate absolute update magnitude from denominator norm scaling, we decompose δ_F into the ratio of the per-parameter root-mean-square update ||ΔW_m||_RMS and the per-parameter RMS weight norm ||W_m^(A)||_RMS:"),
     ("eq", "||Delta W_m||_RMS = sqrt( ||Delta W_m||_F^2 / P_m ),   ||W_m^(A)||_RMS = sqrt( ||W_m^(A)||_F^2 / P_m )   ==>   delta_F(M_m) = ||Delta W_m||_RMS / ||W_m^(A)||_RMS", "2"),
     ("fig", ("papers/figures/fig3_walk_forward_comparison.png", "Figure 3: (a) Decomposition of relative Frobenius drift into absolute per-parameter RMS update ||ΔW||_RMS vs. base RMS weight norm ||W||_RMS. (b) 7-Horizon mean ROC-AUC across Pre-2024 historical stress cohorts (2020-03 COVID, 2022-06 Rates, 2023-12) and 2024–2026 OOS cohorts.")),
-    ("tbl", (TBL_FROB_EXACT, "Table 1: Exact float64 Law-of-Cosines global cosine similarity, Cauchy-Schwarz lower bound, per-parameter RMS weight/update decomposition, and like-for-like shuffled-label control starting from Ep3.", [95, 42, 46, 46, 48, 46, 102, 42, 48])),
+    ("tbl", (TBL_FROB_EXACT, "Table 1: Exact float64 Law-of-Cosines global cosine similarity, Cauchy-Schwarz lower bound, per-parameter RMS weight/update decomposition, and like-for-like shuffled-label control starting from Ep3.", [86, 36, 44, 44, 44, 44, 96, 56, 58])),
     ("p", "Table 1 establishes four quantitative empirical results: (1) <b>Strict Cauchy-Schwarz Satisfaction:</b> Every single subsystem and global checkpoint pair strictly satisfies cos_exact &gt;= sqrt(1 - δ_F^2), and the larger cumulative drift Ep3->WF25 (0.7860%) corresponds to a strictly lower exact cosine (0.99996911) than Ep3->WF24 (0.5439%, cos_exact = 0.99998521); (2) <b>Gradient Concentration vs. Adam Arithmetic:</b> The Inception Tokenizer has the <b>largest</b> denominator weight norm in the entire network (||W||_RMS = 0.02574, 1.80x larger than the backbone's 0.01432), yet still exhibits the largest relative drift (1.1773%) because its absolute RMS parameter update (<b>3.030e-4</b>) is <b>4.00x larger</b> than the backbone (7.575e-5). Furthermore, within the 20 Conformer blocks, GQA Attention (||W||_RMS = 0.01241) and SwiGLU FFN (||W||_RMS = 0.01209) have nearly identical weight norms, yet GQA Attention updates <b>3.32x more</b> in absolute RMS terms (1.452e-4 vs. 4.374e-5); (3) <b>Update Vector Trajectory in R^{1.19x10^9}:</b> The exact cosine between ΔW_{Ep1->Ep2} and ΔW_{Ep2->Ep3} is <b>+0.180473 (79.60°)</b>, reflecting coherent pre-training descent, whereas between annual walk-forward updates ΔW_{Ep3->WF24} and ΔW_{WF24->WF25} it is <b>-0.009270 (90.53°)</b>, consistent with nearly independent regime adjustments in 10^9 dimensions; and (4) <b>Shuffled-Label Like-for-Like Control:</b> Optimizing 960 steps on shuffled labels starting from exact Ep3 master weights (||W||_RMS = 0.014384, across 3 seeds; Table 2) confirms that Tokenizer displacement (3.032e-4) sits at 97.9% of the theoretical Adam noise ceiling (η*sqrt(K) = 1e-5 * sqrt(960) = 3.098e-4) under both true and shuffled labels (noise-like boundary diffusion). In contrast, in the 20 Conformer backbone blocks, true gradient updates (7.575e-5, 24.4% of ceiling) are 3.4x smaller than shuffled-label noise diffusion (2.588e-4, 83.5% of ceiling), while global weight drift is suppressed threefold (0.5439% vs. 1.8020%), suggesting that true labels produce weak but non-random gradient signals that Adam second-moment damping and weight decay suppress. The cross-update cosine between true-label and shuffled-label drift is +0.0192 ± 0.0018, small but ~10 SE from zero, rejecting exact orthogonality while indicating that walk-forward trajectory alignment with true data remains marginal."),
     ("tbl", (TBL_SHUFFLED_SEEDS, "Table 2: Shuffled-label noise control parameter update dispersion across 3 random seeds (starting from Ep3 weights).", [70, 75, 75, 75, 75, 75, 75])),
     ("h1", "3. Pre-2024 Stress Forgetting Audit & 2026 Paired Bootstrap CIs"),
