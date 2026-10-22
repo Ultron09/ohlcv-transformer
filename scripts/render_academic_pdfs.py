@@ -131,6 +131,10 @@ def build_styles():
         "tbl_cell": ParagraphStyle('TblCell', parent=styles['Normal'], fontName='DejaVuSans', fontSize=6.4, leading=8.4, textColor=colors.HexColor("#0F172A"), alignment=1),
         "tbl_cell_left": ParagraphStyle('TblCellLeft', parent=styles['Normal'], fontName='DejaVuSans', fontSize=6.4, leading=8.4, textColor=colors.HexColor("#0F172A"), alignment=0),
         "ref": ParagraphStyle('RefStyle', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=7.6, leading=10.5, textColor=colors.HexColor("#1E293B"), leftIndent=16, firstLineIndent=-16, spaceAfter=2.2),
+        "auth_name": ParagraphStyle('AuthName', parent=styles['Normal'], fontName='DejaVuSerif-Bold', fontSize=10.0, leading=13.0, textColor=colors.HexColor("#1E3A8A"), alignment=1),
+        "auth_affil": ParagraphStyle('AuthAffil', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=8.4, leading=11.5, textColor=colors.HexColor("#334155"), alignment=1),
+        "auth_email": ParagraphStyle('AuthEmail', parent=styles['Normal'], fontName='DejaVuSerif-Italic', fontSize=7.4, leading=10.5, textColor=colors.HexColor("#475569"), alignment=1),
+        "auth_meta": ParagraphStyle('AuthMeta', parent=styles['Normal'], fontName='DejaVuSerif', fontSize=7.8, leading=11.0, textColor=colors.HexColor("#475569"), alignment=1, spaceBefore=4, spaceAfter=8),
     }
 
 
@@ -233,22 +237,54 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
     story = []
 
     story.append(Paragraph(title, st["title"]))
-    if author is None:
-        author = "<b>Suryaansh Prithvijit Singh</b><sup>1,2,*</sup>, &nbsp;<b>Sonya Shelke</b><sup>1,2</sup>, &nbsp;<b>Dr. Shivaji Pawar</b><sup>2</sup>"
-    if affil is None:
-        affil = (
-            "<sup>1</sup>Airborne &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University<br/>"
-            "Emails: <i>Suryaansh@airbornehrs.in</i>, <i>Suryaansh.singh@universalai.in</i> &bull; "
-            "<i>Sonya@airbornehrs.in</i>, <i>Sonia.shelke@universalai.in</i> &bull; "
-            "<i>shivaji.pawar@universalai.in</i><br/>"
-            "<sup>*</sup>Lead Researcher &amp; Corresponding Author &bull; "
-            "Code: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; DOI:&nbsp;<u>10.5281/zenodo.23466965</u>"
-        )
     if footer_text is None:
         footer_text = "Singh, Shelke, Pawar • Airborne & Universal AI University"
-    story.append(Paragraph(author, st["author"]))
-    story.append(Paragraph(affil, st["affil"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
+
+    if author is not None:
+        story.append(Paragraph(author, st["author"]))
+        if affil:
+            story.append(Paragraph(affil, st["affil"]))
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
+    else:
+        cell_suryaansh = [
+            Paragraph("<b>Suryaansh Prithvijit Singh</b><sup>*</sup>", st["auth_name"]),
+            Spacer(1, 2),
+            Paragraph("Airborne<br/>Universal AI University", st["auth_affil"]),
+            Spacer(1, 2),
+            Paragraph("<i>Suryaansh@airbornehrs.in</i><br/><i>Suryaansh.singh@universalai.in</i>", st["auth_email"])
+        ]
+        cell_sonya = [
+            Paragraph("<b>Sonya Shelke</b>", st["auth_name"]),
+            Spacer(1, 2),
+            Paragraph("Airborne<br/>Universal AI University", st["auth_affil"]),
+            Spacer(1, 2),
+            Paragraph("<i>Sonya@airbornehrs.in</i><br/><i>Sonia.shelke@universalai.in</i>", st["auth_email"])
+        ]
+        cell_shivaji = [
+            Paragraph("<b>Dr. Shivaji Pawar</b>", st["auth_name"]),
+            Spacer(1, 2),
+            Paragraph("Universal AI University<br/>&nbsp;", st["auth_affil"]),
+            Spacer(1, 2),
+            Paragraph("<i>shivaji.pawar@universalai.in</i><br/>&nbsp;", st["auth_email"])
+        ]
+        t_auth = Table([[cell_suryaansh, cell_sonya, cell_shivaji]], colWidths=[172, 168, 172])
+        t_auth.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 2),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 2),
+            ('TOPPADDING', (0, 0), (-1, -1), 2),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+        ]))
+        story.append(t_auth)
+        story.append(Spacer(1, 4))
+        meta_str = (
+            "<sup>*</sup>Lead Researcher &amp; Corresponding Author &nbsp;&bull;&nbsp; "
+            "Code: <u>github.com/AirBorneAI/ohlcv-transformer</u> &nbsp;&bull;&nbsp; "
+            "DOI:&nbsp;<u>10.5281/zenodo.23466965</u>"
+        )
+        story.append(Paragraph(meta_str, st["auth_meta"]))
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=2, spaceAfter=7))
 
     abs_box_content = [
         Paragraph("ABSTRACT", st["abs_head"]),
