@@ -13,6 +13,7 @@ Compiles 4 Publication-Grade PDF-1.7 Manuscripts (and copies to /home/ultron/Dow
 Author: Suryaansh Prithvijit Singh • Lead Researcher, Airborne AI / AirborneHRS • Suryaansh@airbornehrs.in
 """
 import os
+import re
 import json
 import shutil
 import subprocess
@@ -138,6 +139,156 @@ def build_styles():
     }
 
 
+def format_inline_math(text):
+    if not isinstance(text, str):
+        return text
+
+    # Composite expressions first
+    text = re.sub(r'I\(y_\{t,h\}\s*(?:&gt;|>)\s*0\)', '<b>1</b>(<i>y<sub>t,h</sub></i> &gt; 0)', text)
+    text = re.sub(r'I\(z_cal_\{t,h\}\s*(?:&gt;|>)\s*0\)', '<b>1</b>(<i>z</i><sub>cal,<i>t,h</sub></i> &gt; 0)', text)
+
+    text = re.sub(r'P\(y_\{t,1m\}\s*(?:&lt;=|<=)\s*0\s*\|\s*ln\(H_t/L_t\)=0\)', '<i>P</i>(<i>y</i><sub><i>t</i>,1m</sub> ≤ 0 | ln(<i>H<sub>t</sub></i>/<i>L<sub>t</sub></i>) = 0)', text)
+    text = re.sub(r'P\(y_\{t,1m\}\s*(?:&gt;|>)\s*0\)', '<i>P</i>(<i>y</i><sub><i>t</i>,1m</sub> &gt; 0)', text)
+    text = re.sub(r'1\s*-\s*P\(y\s*(?:&gt;|>)\s*0\)', '1 − <i>P</i>(<i>y</i> &gt; 0)', text)
+    text = re.sub(r'ln\(H_t/L_t\)\s*=\s*0', 'ln(<i>H<sub>t</sub></i>/<i>L<sub>t</sub></i>) = 0', text)
+
+    # Subscripts with curly braces
+    text = re.sub(r'\by_\{t,1m\}\b', '<i>y</i><sub><i>t</i>,1m</sub>', text)
+    text = re.sub(r'\by_\{delay,t,h\}\b', '<i>y</i><sub>delay,<i>t,h</i></sub>', text)
+    text = re.sub(r'\bd_\{t,1m\}\b', '<i>d</i><sub><i>t</i>,1m</sub>', text)
+    text = re.sub(r'\bz_\{t,1m\}\b', '<i>z</i><sub><i>t</i>,1m</sub>', text)
+    text = re.sub(r'\bz_\{1m\}\b', '<i>z</i><sub>1m</sub>', text)
+    text = re.sub(r'\bz_bar_\{15m\}\b', '<i>z̄</i><sub>15m</sub>', text)
+    text = re.sub(r'\bz_bar_\{1m\}\b', '<i>z̄</i><sub>1m</sub>', text)
+    text = re.sub(r'\bz_bar_\{1d\}\b', '<i>z̄</i><sub>1d</sub>', text)
+    text = re.sub(r'\by_hat_\{t,h\}\b', '<i>ŷ<sub>t,h</sub></i>', text)
+    text = re.sub(r'\bC_\{t-1\}\b', '<i>C</i><sub><i>t</i>−1</sub>', text)
+    text = re.sub(r'\bw_\{i,k-1\}\b', '<i>w</i><sub><i>i,k</i>−1</sub>', text)
+    text = re.sub(r'\bw_\{i,k\}\b', '<i>w<sub>i,k</sub></i>', text)
+    text = re.sub(r'\bw_\{i,t-1\}\b', '<i>w</i><sub><i>i,t</i>−1</sub>', text)
+    text = re.sub(r'\bw_\{i,t\}\b', '<i>w<sub>i,t</sub></i>', text)
+    text = re.sub(r'\bR_\{p,t\}\^net\b', '<i>R<sub>p,t</sub></i><sup>net</sup>', text)
+    text = re.sub(r'\bR_\{p,t\}\^gross\b', '<i>R<sub>p,t</sub></i><sup>gross</sup>', text)
+    text = re.sub(r'\bR_\{p,t\}\b', '<i>R<sub>p,t</sub></i>', text)
+
+    # Generic subscript for single letter var
+    text = re.sub(r'(?<![a-zA-Z0-9_])([dxyzfXOHLCVMPrJ])_\{([a-zA-Z0-9,+-]+)\}', r'<i>\1<sub>\2</sub></i>', text)
+
+    # Superscripts
+    text = re.sub(r'10\^9', '10<sup>9</sup>', text)
+    text = re.sub(r'R\^8', 'ℝ<sup>8</sup>', text)
+    text = re.sub(r'R\^2048', 'ℝ<sup>2048</sup>', text)
+    text = re.sub(r'R\^\{2048\s*x\s*8\}', 'ℝ<sup>2048 × 8</sup>', text)
+    text = re.sub(r'R\^\{2046\s*x\s*2048\}', 'ℝ<sup>2046 × 2048</sup>', text)
+    text = re.sub(r'R\^\{P_m\}', 'ℝ<sup><i>P<sub>m</sub></i></sup>', text)
+    text = re.sub(r'H\^\(20\)_512', '<i>H</i><sub>512</sub><sup>(20)</sup>', text)
+    text = re.sub(r'z_h\^\(0\)', '<i>z<sub>h</sub></i><sup>(0)</sup>', text)
+
+    # Single variable subscripts
+    text = re.sub(r'\bf_flat\b', '<i>f</i><sub>flat</sub>', text)
+    text = re.sub(r'\bs_win\b', '<i>s</i><sub>win</sub>', text)
+    text = re.sub(r'\bS_h\b', '<i>S<sub>h</sub></i>', text)
+    text = re.sub(r'\btau_h\b', '<i>τ<sub>h</sub></i>', text)
+    text = re.sub(r'\bN_eff\b', '<i>N</i><sub>eff</sub>', text)
+    text = re.sub(r'\bd_model\b', '<i>d</i><sub>model</sub>', text)
+    text = re.sub(r'\bd_ff\b', '<i>d</i><sub>ff</sub>', text)
+    text = re.sub(r'\bH_q\b', '<i>H<sub>q</sub></i>', text)
+    text = re.sub(r'\bH_kv\b', '<i>H</i><sub>kv</sub>', text)
+    text = re.sub(r'\bd_head\b', '<i>d</i><sub>head</sub>', text)
+    text = re.sub(r'\bK_dw\b', '<i>K</i><sub>dw</sub>', text)
+    text = re.sub(r'\bC_in\b', '<i>C</i><sub>in</sub>', text)
+    text = re.sub(r'\bC_out\b', '<i>C</i><sub>out</sub>', text)
+    text = re.sub(r'\bW_proj\b', '<i>W</i><sub>proj</sub>', text)
+    text = re.sub(r'\bM_m\b', '<i>M<sub>m</sub></i>', text)
+    text = re.sub(r'\bP_m\b', '<i>P<sub>m</sub></i>', text)
+    text = re.sub(r'\bJ_m\b', '<i>J<sub>m</sub></i>', text)
+    text = re.sub(r'\br_m\b', '<i>r<sub>m</sub></i>', text)
+    text = re.sub(r'\bh_512\b', '<i>h</i><sub>512</sub>', text)
+    text = re.sub(r'\bx_t\b', '<i>x<sub>t</sub></i>', text)
+    text = re.sub(r'\bX_t\b', '<i>X<sub>t</sub></i>', text)
+    text = re.sub(r'\bO_t\b', '<i>O<sub>t</sub></i>', text)
+    text = re.sub(r'\bH_t\b', '<i>H<sub>t</sub></i>', text)
+    text = re.sub(r'\bL_t\b', '<i>L<sub>t</sub></i>', text)
+    text = re.sub(r'\bC_t\b', '<i>C<sub>t</sub></i>', text)
+    text = re.sub(r'\bV_t\b', '<i>V<sub>t</sub></i>', text)
+    text = re.sub(r'\bf_\{t,c\}\b', '<i>f<sub>t,c</sub></i>', text)
+    text = re.sub(r'\bmu_c\b', '<i>μ<sub>c</sub></i>', text)
+    text = re.sub(r'f\~_\{t,c\}', '<i>f̃<sub>t,c</sub></i>', text)
+    text = re.sub(r'z\~_h', '<i>z̃<sub>h</sub></i>', text)
+
+    # Greek and statistics
+    text = re.sub(r'\bdelta_F\b', '<i>δ</i><sub>F</sub>', text)
+    text = re.sub(r'δ_F\^2', '<i>δ</i><sub>F</sub><sup>2</sup>', text)
+    text = re.sub(r'\bδ_F\b', '<i>δ</i><sub>F</sub>', text)
+    text = re.sub(r'\blambda_dir\b', '<i>λ</i><sub>dir</sub>', text)
+    text = re.sub(r'λ_dir', '<i>λ</i><sub>dir</sub>', text)
+    text = re.sub(r'\bsigma_Park\b', '<i>σ</i><sub>Park</sub>', text)
+    text = re.sub(r'\bZ_vol\b', '<i>Z</i><sub>vol</sub>', text)
+    text = re.sub(r'\bBE_state\b', 'BE<sub>state</sub>', text)
+    text = re.sub(r'\bR_step\b', '<i>R</i><sub>step</sub>', text)
+    text = re.sub(r'\bTurn_step\b', 'Turn<sub>step</sub>', text)
+    text = re.sub(r'\bsigma_step\b', '<i>σ</i><sub>step</sub>', text)
+    text = re.sub(r'\bR_32m\b', '<i>R</i><sub>32m</sub>', text)
+    text = re.sub(r'\bTurn_32m\b', 'Turn<sub>32m</sub>', text)
+    text = re.sub(r'\bsigma_32m\b', '<i>σ</i><sub>32m</sub>', text)
+
+    # Norm expressions
+    text = re.sub(r'\|\|W_m\^\(A\)\|\|_F', '‖<i>W<sub>m</sub></i><sup>(<i>A</i>)</sup>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|W_m\^\(B\)\|\|_F', '‖<i>W<sub>m</sub></i><sup>(<i>B</i>)</sup>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|ΔW_m\|\|_F', '‖Δ<i>W<sub>m</sub></i>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|Delta W_m\|\|_F', '‖Δ<i>W<sub>m</sub></i>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|ΔW_m\|\|_RMS', '‖Δ<i>W<sub>m</sub></i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|Delta W_m\|\|_RMS', '‖Δ<i>W<sub>m</sub></i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|W\|\|_RMS', '‖<i>W</i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|ΔW\|\|_RMS', '‖Δ<i>W</i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|Delta W\|\|_RMS', '‖Δ<i>W</i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|ΔW\|\|_F', '‖Δ<i>W</i>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|Delta W\|\|_F', '‖Δ<i>W</i>‖<sub>F</sub>', text)
+    text = re.sub(r'\|\|Delta z_h\|\|_2', '‖Δ<i>z<sub>h</sub></i>‖<sub>2</sub>', text)
+    text = re.sub(r'\|\|z\|\|_RMS', '‖<i>z</i>‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|Δ\(z\s*-\s*z_bar\)\|\|_RMS', '‖Δ(<i>z</i> − <i>z̄</i>)‖<sub>RMS</sub>', text)
+    text = re.sub(r'\|\|z\s*-\s*z_bar\|\|_RMS', '‖<i>z</i> − <i>z̄</i>‖<sub>RMS</sub>', text)
+
+    # Math formulas and inequalities
+    text = re.sub(r'\(y_\{t,1m\}\s*=\s*0\)', '(<i>y</i><sub><i>t</i>,1m</sub> = 0)', text)
+    text = re.sub(r'\(y\s*=\s*0\)', '(<i>y</i> = 0)', text)
+    text = re.sub(r'\(y\s*!=\s*0\)', '(<i>y</i> ≠ 0)', text)
+    text = re.sub(r'\(y\s*≠\s*0\)', '(<i>y</i> ≠ 0)', text)
+    text = re.sub(r'\by\s*!=\s*0\b', '<i>y</i> ≠ 0', text)
+    text = re.sub(r'\|y\|-Quartile', '|<i>y</i>|-Quartile', text)
+
+    # Inequalities
+    text = re.sub(r'(?<![a-zA-Z0-9])&lt;=', '≤', text)
+    text = re.sub(r'(?<![a-zA-Z0-9])<=', '≤', text)
+    text = re.sub(r'(?<![a-zA-Z0-9])&gt;=', '≥', text)
+    text = re.sub(r'(?<![a-zA-Z0-9])>=', '≥', text)
+    text = re.sub(r'\b([pP])\s*≥\s*0\.50', r'<i>\1</i> ≥ 0.50', text)
+    text = re.sub(r'\bDSR\s*≤\s*', 'DSR ≤ ', text)
+    text = re.sub(r'\buncalibrated z\s*(?:&gt;|>)\s*0\b', 'uncalibrated <i>z</i> &gt; 0', text)
+    text = re.sub(r'\buncalibrated thresholding at (?:<i>z_\{t,1m\}</i>|<i>z</i><sub><i>t</i>,1m</sub>|z_\{t,1m\})\s*(?:&gt;|>)\s*0\b', 'uncalibrated thresholding at <i>z</i><sub><i>t</i>,1m</sub> &gt; 0', text)
+
+    # Specific sets and math
+    text = re.sub(r'\bK in \{3, 7, 15, 31, 63, 127\}', '<i>K</i> ∈ {3, 7, 15, 31, 63, 127}', text)
+    text = re.sub(r'\bchannel c in \{1\.\.2046\}', 'channel <i>c</i> ∈ {1, ..., 2046}', text)
+    text = re.sub(r'\bhorizons h in \{1m,', 'horizons <i>h</i> ∈ {1m,', text)
+    text = re.sub(r'\bceil\(tau_h\s*/\s*32\)', '⌈<i>τ<sub>h</sub></i> / 32⌉', text)
+    text = re.sub(r'sqrt\(1\s*-\s*δ_F\^2\)', '√(1 − <i>δ</i><sub>F</sub><sup>2</sup>)', text)
+    text = re.sub(r'sqrt\(1\s*-\s*delta_F\^2\)', '√(1 − <i>δ</i><sub>F</sub><sup>2</sup>)', text)
+    text = re.sub(r'sqrt\(2\)', '√2', text)
+    text = re.sub(r'sqrt\(258\)', '√258', text)
+    text = re.sub(r'sqrt\(516\)', '√516', text)
+    text = re.sub(r'cos_exact\s*≥\s*sqrt\(1 - δ_F\^2\)', 'cos<sub>exact</sub> ≥ √(1 − <i>δ</i><sub>F</sub><sup>2</sup>)', text)
+    text = re.sub(r'cos\s*≥\s*sqrt\(1 - δ_F\^2\)', 'cos ≥ √(1 − <i>δ</i><sub>F</sub><sup>2</sup>)', text)
+    text = re.sub(r'tau=0\.0sigma', '<i>τ</i> = 0.0<i>σ</i>', text)
+    text = re.sub(r'tau=1\.0sigma', '<i>τ</i> = 1.0<i>σ</i>', text)
+    text = re.sub(r'τ=0\.0σ', '<i>τ</i> = 0.0<i>σ</i>', text)
+    text = re.sub(r'τ=1\.0σ', '<i>τ</i> = 1.0<i>σ</i>', text)
+    text = re.sub(r'τ\s*≤\s*32m', '<i>τ</i> ≤ 32m', text)
+    text = re.sub(r'y - y_1m', '<i>y</i> − <i>y</i><sub>1m</sub>', text)
+
+    return text
+
+
 def get_equation_image(eq_txt):
     if "clip" in eq_txt:
         return "papers/figures/equations/eq1_features.png"
@@ -194,11 +345,12 @@ def make_table_block(st, raw_rows, caption_text, col_widths=None):
     for r_idx, row in enumerate(raw_rows):
         f_row = []
         for c_idx, cell in enumerate(row):
+            cell_str = format_inline_math(str(cell))
             if r_idx == 0:
-                f_row.append(Paragraph(str(cell), st["tbl_head"]))
+                f_row.append(Paragraph(cell_str, st["tbl_head"]))
             else:
                 style_use = st["tbl_cell_left"] if c_idx == 0 else st["tbl_cell"]
-                f_row.append(Paragraph(str(cell), style_use))
+                f_row.append(Paragraph(cell_str, style_use))
         formatted_rows.append(f_row)
 
     t = Table(formatted_rows, colWidths=col_widths, repeatRows=1, hAlign='CENTER')
@@ -213,7 +365,7 @@ def make_table_block(st, raw_rows, caption_text, col_widths=None):
         ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor("#FFFFFF"), colors.HexColor("#F8FAFC")]),
     ]))
-    return KeepTogether([Spacer(1, 3), t, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
+    return KeepTogether([Spacer(1, 3), t, Paragraph(format_inline_math(caption_text), st["caption"]), Spacer(1, 3)])
 
 
 def make_figure_block(st, fig_path, caption_text, width=512, height=None):
@@ -227,7 +379,7 @@ def make_figure_block(st, fig_path, caption_text, width=512, height=None):
         except Exception:
             height = 184
     img = Image(fig_path, width=width, height=height)
-    return KeepTogether([Spacer(1, 4), img, Paragraph(caption_text, st["caption"]), Spacer(1, 4)])
+    return KeepTogether([Spacer(1, 4), img, Paragraph(format_inline_math(caption_text), st["caption"]), Spacer(1, 4)])
 
 
 def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references, author=None, affil=None, footer_text=None):
@@ -288,7 +440,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
 
     abs_box_content = [
         Paragraph("ABSTRACT", st["abs_head"]),
-        Paragraph(abstract_text, st["abs_body"]),
+        Paragraph(format_inline_math(abstract_text), st["abs_body"]),
         Spacer(1, 4),
         Paragraph(f"<b>Keywords:</b> {keywords}", st["abs_body"])
     ]
@@ -313,9 +465,9 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
         elif kind == "h2":
             story.append(Paragraph(payload, st["h2"]))
         elif kind == "p":
-            story.append(Paragraph(payload, st["body"]))
+            story.append(Paragraph(format_inline_math(payload), st["body"]))
         elif kind == "b":
-            story.append(Paragraph(f"&bull; {payload}", st["bullet"]))
+            story.append(Paragraph(f"&bull; {format_inline_math(payload)}", st["bullet"]))
         elif kind == "eq":
             eq_txt, eq_no = payload
             story.append(make_eq_block(st, eq_txt, eq_no))
