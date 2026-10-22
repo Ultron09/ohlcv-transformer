@@ -28,7 +28,7 @@ pipeline_tag: time-series-forecasting
 # ⚡ ULTRON // 1.189B Parameter Financial Conformer
 ### A Foundation Architecture for Multi-Horizon Financial Microstructure Forecasting
 **Suryaansh Prithvijit Singh**<sup>1,2,*</sup> &bull; **Sonya Shelke**<sup>1,2</sup> &bull; **Dr. Shivaji Pawar**<sup>2</sup>  
-<sup>1</sup>Airborne AI / AirborneHRS &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University  
+<sup>1</sup>Airborne &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University  
 Emails: `Suryaansh@airbornehrs.in`, `Suryaansh.singh@universalai.in` | `Sonya@airbornehrs.in`, `Sonia.shelke@universalai.in` | `shivaji.pawar@universalai.in`  
 GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
@@ -64,7 +64,7 @@ All empirical claims are **100% deterministic, peer-review-audited, and reproduc
 
 ## 📑 Tier-1 Research Papers & Unified Monograph
 
-This research is available both as a **Unified Flagship Monograph** (consolidating the entire checkpoint and log lineage into a single self-contained 11-page paper) and as three synchronized individual manuscripts authored by **Suryaansh Prithvijit Singh** (*Lead Researcher, Airborne AI / AirborneHRS* &bull; `Suryaansh@airbornehrs.in`):
+This research is available both as a **Unified Flagship Monograph** (consolidating the entire checkpoint and log lineage into a single self-contained 16-page paper) and as three synchronized individual manuscripts authored by **Suryaansh Prithvijit Singh**, **Sonya Shelke**, and **Dr. Shivaji Pawar** (*Airborne & Universal AI University* &bull; `Suryaansh@airbornehrs.in`):
 
 | # | Manuscript Title | Direct PDF Link | Core Empirical & Mathematical Contributions |
 | :-: | :--- | :--- | :--- |
@@ -146,7 +146,7 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
   author       = {Suryaansh Prithvijit Singh and Sonya Shelke and Shivaji Pawar},
   title        = {The 1.189-Billion Parameter Financial Conformer: A Unified Empirical Audit of Pre-Training Scaling, Base-Rate Calibration, Continual Walk-Forward Geometry, Controlled Receptive-Field Ablation, and Non-Overlapping Execution Economics},
   year         = {2026},
-  institution  = {Airborne AI / AirborneHRS and Universal AI University},
+  institution  = {Airborne and Universal AI University},
   doi          = {10.5281/zenodo.23466965},
   url          = {https://doi.org/10.5281/zenodo.23466965},
   note         = {Indexed on OpenAIRE: https://explore.openaire.eu/search/result?pid=10.5281\%2Fzenodo.23466965}
@@ -160,7 +160,7 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
 
 <div align="center">
 
-**Architected by Suryaansh Prithvijit Singh // Lead Researcher, Airborne AI / AirborneHRS**  
+**Architected by Suryaansh Prithvijit Singh, Sonya Shelke & Dr. Shivaji Pawar // Airborne & Universal AI University**  
 *Connect: [GitHub (@Ultron09)](https://github.com/Ultron09) • [Hugging Face (@Ultron28)](https://huggingface.co/Ultron28) • `Suryaansh@airbornehrs.in`*
 
 </div>

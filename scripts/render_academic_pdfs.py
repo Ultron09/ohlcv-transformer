@@ -92,12 +92,12 @@ class NumberedCanvas(canvas.Canvas):
         self.setTitle(getattr(self, "doc_title", "Airborne AI Research Paper"))
         self.setAuthor("Suryaansh Prithvijit Singh")
         self.setSubject("Quantitative Finance & Billion-Parameter Financial Foundation Models")
-        self.setCreator("Airborne AI / AirborneHRS Research")
+        self.setCreator("Airborne Research")
         self.setFont("DejaVuSerif", 8.0)
         self.setFillColor(colors.HexColor("#475569"))
 
         if self._pageNumber > 1:
-            self.drawString(50, 752, getattr(self, "running_header", "Airborne AI Research // Quantitative Foundation Models"))
+            self.drawString(50, 752, getattr(self, "running_header", "Airborne Research // Quantitative Foundation Models"))
             self.drawRightString(letter[0] - 50, 752, "Preprint (2026)")
             self.setStrokeColor(colors.HexColor("#CBD5E1"))
             self.setLineWidth(0.5)
@@ -106,7 +106,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setStrokeColor(colors.HexColor("#CBD5E1"))
         self.setLineWidth(0.5)
         self.line(50, 44, letter[0] - 50, 44)
-        footer_str = getattr(self, "footer_text", "Singh, Shelke, Pawar • Airborne AI & Universal AI University")
+        footer_str = getattr(self, "footer_text", "Singh, Shelke, Pawar • Airborne & Universal AI University")
         self.drawString(50, 31, footer_str)
         self.drawRightString(letter[0] - 50, 31, f"Page {self._pageNumber} of {page_count}")
         self.restoreState()
@@ -201,7 +201,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
         author = "<b>Suryaansh Prithvijit Singh</b><sup>1,2,*</sup>, &nbsp;<b>Sonya Shelke</b><sup>1,2</sup>, &nbsp;<b>Dr. Shivaji Pawar</b><sup>2</sup>"
     if affil is None:
         affil = (
-            "<sup>1</sup>Airborne AI / AirborneHRS &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University<br/>"
+            "<sup>1</sup>Airborne &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University<br/>"
             "Emails: <i>Suryaansh@airbornehrs.in</i>, <i>Suryaansh.singh@universalai.in</i> &bull; "
             "<i>Sonya@airbornehrs.in</i>, <i>Sonia.shelke@universalai.in</i> &bull; "
             "<i>shivaji.pawar@universalai.in</i><br/>"
@@ -209,7 +209,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
             "Code: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; DOI: <u>10.5281/zenodo.23466965</u>"
         )
     if footer_text is None:
-        footer_text = "Singh, Shelke, Pawar • Airborne AI & Universal AI University"
+        footer_text = "Singh, Shelke, Pawar • Airborne & Universal AI University"
     story.append(Paragraph(author, st["author"]))
     story.append(Paragraph(affil, st["affil"]))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
