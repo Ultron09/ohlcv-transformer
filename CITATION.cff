@@ -18,7 +18,16 @@ authors:
   - family-names: "Singh"
     given-names: "Suryaansh Prithvijit"
     email: "Suryaansh@airbornehrs.in"
-    affiliation: "Lead Researcher, Airborne AI / AirborneHRS"
+    affiliation: "Lead Researcher, Airborne AI / AirborneHRS & Universal AI University"
+  - family-names: "Shelke"
+    given-names: "Sonya"
+    email: "Sonya@airbornehrs.in"
+    affiliation: "Airborne AI / AirborneHRS & Universal AI University"
+  - family-names: "Pawar"
+    given-names: "Shivaji"
+    title: "Dr."
+    email: "shivaji.pawar@universalai.in"
+    affiliation: "Universal AI University"
 keywords:
   - financial-foundation-models
   - conformer

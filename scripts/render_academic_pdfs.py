@@ -106,7 +106,8 @@ class NumberedCanvas(canvas.Canvas):
         self.setStrokeColor(colors.HexColor("#CBD5E1"))
         self.setLineWidth(0.5)
         self.line(50, 44, letter[0] - 50, 44)
-        self.drawString(50, 31, "Suryaansh Prithvijit Singh • Lead Researcher, Airborne AI / AirborneHRS • Suryaansh@airbornehrs.in")
+        footer_str = getattr(self, "footer_text", "Singh, Shelke, Pawar • Airborne AI & Universal AI University")
+        self.drawString(50, 31, footer_str)
         self.drawRightString(letter[0] - 50, 31, f"Page {self._pageNumber} of {page_count}")
         self.restoreState()
 
@@ -189,7 +190,7 @@ def make_figure_block(st, fig_path, caption_text, width=500, height=None):
     return KeepTogether([Spacer(1, 3), img, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
 
 
-def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references, author=None, affil=None):
+def compile_paper(filename, running_header, title, keywords, abstract_text, elements, references, author=None, affil=None, footer_text=None):
     raw_tmp = filename + ".raw.pdf"
     doc = SimpleDocTemplate(raw_tmp, pagesize=letter, leftMargin=50, rightMargin=50, topMargin=50, bottomMargin=50)
     st = build_styles()
@@ -197,12 +198,18 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
 
     story.append(Paragraph(title, st["title"]))
     if author is None:
-        author = "<b>Suryaansh Prithvijit Singh</b>"
+        author = "<b>Suryaansh Prithvijit Singh</b><sup>1,2,*</sup>, &nbsp;<b>Sonya Shelke</b><sup>1,2</sup>, &nbsp;<b>Dr. Shivaji Pawar</b><sup>2</sup>"
     if affil is None:
         affil = (
-            "Lead Researcher, Airborne AI / AirborneHRS &bull; <i>Suryaansh@airbornehrs.in</i><br/>"
-            "Code &amp; Telemetry: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; Checkpoints: <u>huggingface.co/Ultron28/ohlcv-transformer</u> &bull; DOI: <u>10.5281/zenodo.23466965</u>"
+            "<sup>1</sup>Airborne AI / AirborneHRS &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University<br/>"
+            "Emails: <i>Suryaansh@airbornehrs.in</i>, <i>Suryaansh.singh@universalai.in</i> &bull; "
+            "<i>Sonya@airbornehrs.in</i>, <i>Sonia.shelke@universalai.in</i> &bull; "
+            "<i>shivaji.pawar@universalai.in</i><br/>"
+            "<sup>*</sup>Lead Researcher &amp; Corresponding Author &bull; "
+            "Code: <u>github.com/AirBorneAI/ohlcv-transformer</u> &bull; DOI: <u>10.5281/zenodo.23466965</u>"
         )
+    if footer_text is None:
+        footer_text = "Singh, Shelke, Pawar • Airborne AI & Universal AI University"
     story.append(Paragraph(author, st["author"]))
     story.append(Paragraph(affil, st["affil"]))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0F766E"), spaceBefore=0, spaceAfter=7))
@@ -255,6 +262,7 @@ def compile_paper(filename, running_header, title, keywords, abstract_text, elem
     def _set_header(canvas, doc):
         canvas.running_header = running_header
         canvas.doc_title = title
+        canvas.footer_text = footer_text
 
     doc.build(story, canvasmaker=NumberedCanvas, onFirstPage=_set_header, onLaterPages=_set_header)
     # Normalize with pdftocairo -pdf to standard PDF-1.7
@@ -1057,7 +1065,8 @@ compile_paper(
         "López de Prado, M. (2018). Advances in financial machine learning. John Wiley & Sons."
     ],
     author="<b>Anonymous Author(s)</b>",
-    affil="<i>Anonymous Institution &bull; Dual-Blind Review Track</i><br/>Code, trained checkpoints, and evaluation telemetry are hosted in the anonymous submission repository."
+    affil="<i>Anonymous Institution &bull; Dual-Blind Review Track</i><br/>Code, trained checkpoints, and evaluation telemetry are hosted in the anonymous submission repository.",
+    footer_text="Dual-Blind Review Track • Monograph Submission"
 )
 
 print("\n🏆 All 5 Peer-Review-Hardened PDF-1.7 Manuscripts Compiled & Copied to /home/ultron/Downloads/paper/!")

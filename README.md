@@ -27,8 +27,10 @@ pipeline_tag: time-series-forecasting
 
 # ⚡ ULTRON // 1.189B Parameter Financial Conformer
 ### A Foundation Architecture for Multi-Horizon Financial Microstructure Forecasting
-**Suryaansh Prithvijit Singh** &bull; Lead Researcher, Airborne AI / AirborneHRS  
-Email: `Suryaansh@airbornehrs.in` | GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
+**Suryaansh Prithvijit Singh**<sup>1,2,*</sup> &bull; **Sonya Shelke**<sup>1,2</sup> &bull; **Dr. Shivaji Pawar**<sup>2</sup>  
+<sup>1</sup>Airborne AI / AirborneHRS &nbsp;&bull;&nbsp; <sup>2</sup>Universal AI University  
+Emails: `Suryaansh@airbornehrs.in`, `Suryaansh.singh@universalai.in` | `Sonya@airbornehrs.in`, `Sonia.shelke@universalai.in` | `shivaji.pawar@universalai.in`  
+GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
 [![DOI](https://zenodo.org/badge/1425150644.svg)](https://doi.org/10.5281/zenodo.23466965)
 [![OpenAIRE](https://img.shields.io/badge/OpenAIRE-Indexed%20Publication-0052cc?logo=openaire&logoColor=white)](https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.23466965)
@@ -141,10 +143,10 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
 
 ```bibtex
 @article{singh2026financialconformer,
-  author       = {Suryaansh Prithvijit Singh},
+  author       = {Suryaansh Prithvijit Singh and Sonya Shelke and Shivaji Pawar},
   title        = {The 1.189-Billion Parameter Financial Conformer: A Unified Empirical Audit of Pre-Training Scaling, Base-Rate Calibration, Continual Walk-Forward Geometry, Controlled Receptive-Field Ablation, and Non-Overlapping Execution Economics},
   year         = {2026},
-  institution  = {Airborne AI / AirborneHRS},
+  institution  = {Airborne AI / AirborneHRS and Universal AI University},
   doi          = {10.5281/zenodo.23466965},
   url          = {https://doi.org/10.5281/zenodo.23466965},
   note         = {Indexed on OpenAIRE: https://explore.openaire.eu/search/result?pid=10.5281\%2Fzenodo.23466965}
