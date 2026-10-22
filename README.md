@@ -31,6 +31,7 @@ pipeline_tag: time-series-forecasting
 Email: `Suryaansh@airbornehrs.in` | GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggingface.co/Ultron28)
 
 [![DOI](https://zenodo.org/badge/1425150644.svg)](https://doi.org/10.5281/zenodo.23466965)
+[![OpenAIRE](https://img.shields.io/badge/OpenAIRE-Indexed%20Publication-0052cc?logo=openaire&logoColor=white)](https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.23466965)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/AirBorneAI/ohlcv-transformer)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1.189B%20Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AirBorneAI/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
@@ -146,9 +147,12 @@ If you utilize this foundation model, dataset pipelines, or academic papers in y
   institution  = {Airborne AI / AirborneHRS},
   doi          = {10.5281/zenodo.23466965},
   url          = {https://doi.org/10.5281/zenodo.23466965},
-  note         = {Lead Researcher, Suryaansh@airbornehrs.in}
+  note         = {Indexed on OpenAIRE: https://explore.openaire.eu/search/result?pid=10.5281\%2Fzenodo.23466965}
 }
 ```
+
+- **Zenodo DOI**: [`10.5281/zenodo.23466965`](https://doi.org/10.5281/zenodo.23466965)
+- **OpenAIRE Research Graph Record**: [`explore.openaire.eu/search/result?pid=10.5281/zenodo.23466965`](https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.23466965)
 
 ---
 

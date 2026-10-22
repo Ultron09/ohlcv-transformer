@@ -4,6 +4,13 @@ title: "Scaling 1.189-Billion Parameter Financial Conformers: Empirical Foundati
 version: "1.0.0"
 date-released: "2026-10-17"
 doi: "10.5281/zenodo.23466965"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.23466965"
+    description: "CERN Zenodo Archive & OpenAIRE Open Access Record"
+  - type: url
+    value: "https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.23466965"
+    description: "OpenAIRE Research Graph Record"
 url: "https://github.com/AirBorneAI/ohlcv-transformer"
 repository-code: "https://github.com/AirBorneAI/ohlcv-transformer"
 license: Apache-2.0
