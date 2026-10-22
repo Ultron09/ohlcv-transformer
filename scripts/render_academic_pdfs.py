@@ -161,10 +161,12 @@ def make_eq_block(st, eq_text, eq_num):
     if eq_img_path and os.path.exists(eq_img_path):
         with PILImage.open(eq_img_path) as im:
             w, h = im.size
-            max_w = letter[0] - 150
-            scale = min(1.0, max_w / (w / 3.0))
-            img_w = (w / 3.0) * scale
-            img_h = (h / 3.0) * scale
+            pt_w = w * (72.0 / 300.0)
+            pt_h = h * (72.0 / 300.0)
+            max_w = letter[0] - 155
+            scale = min(1.0, max_w / pt_w)
+            img_w = pt_w * scale
+            img_h = pt_h * scale
         eq_flowable = Image(eq_img_path, width=img_w, height=img_h)
     else:
         safe_eq = eq_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
