@@ -17,6 +17,7 @@ import json
 import shutil
 import subprocess
 import numpy as np
+from PIL import Image as PILImage
 from reportlab import rl_config
 rl_config.useA85 = 0
 from reportlab.lib.pagesizes import letter
@@ -174,9 +175,16 @@ def make_table_block(st, raw_rows, caption_text, col_widths=None):
     return KeepTogether([Spacer(1, 3), t, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
 
 
-def make_figure_block(st, fig_path, caption_text, width=500, height=184):
+def make_figure_block(st, fig_path, caption_text, width=500, height=None):
     if not os.path.exists(fig_path):
         return Spacer(1, 1)
+    if height is None:
+        try:
+            with PILImage.open(fig_path) as im:
+                w, h = im.size
+                height = width * (h / w)
+        except Exception:
+            height = 184
     img = Image(fig_path, width=width, height=height)
     return KeepTogether([Spacer(1, 3), img, Paragraph(caption_text, st["caption"]), Spacer(1, 3)])
 
@@ -750,14 +758,15 @@ p1_elements = [
     ("p", "The final causal token h_512 = RMSNorm(H^(20)_512) feeds two 2-layer MLPs (2048 -> 1024 -> 7) producing return forecasts y_hat_{t,h} and directional logits z_{t,h} across H=7 horizons h in {1m, 3m, 5m, 15m, 30m, 60m, 390m (1d)}, trained under joint Huber (δ=0.01) and Binary Cross-Entropy (λ_dir=0.5) loss:"),
     ("eq", "L_Total = (1/7) * sum_h Huber_{0.01}(y_hat_{t,h}, y_{t,h}) + 0.5 * (1/7) * sum_h BCEWithLogits(z_{t,h}, I(y_{t,h} > 0))", "4"),
     ("tbl", (TBL_ARCH, "Table 1: Exact tensor-by-tensor parameter audit of the 1,189,135,740-parameter Financial Conformer (283 parameter tensors, reconciles exactly).", [118, 132, 56, 48, 66, 42])),
+    ("fig", ("papers/figures/fig1_architecture_schematic.png", "Figure 1: Architectural schematic of the 1,189,135,740-parameter Financial Conformer Foundation Model. (1) Stationary Microstructure Feature Engine mapping raw 1m OHLCV bars into R^8. (2) Multi-Scale Inception Tokenizer with 6 parallel 1D convolution branches (K in {3, 7, 15, 31, 63, 127}) projecting 2,046 channels into 512 causal patch tokens in R^2048. (3) 20 Conformer Blocks with Pre-RMSNorm, Grouped-Query Attention (GQA, 16Q/8KV), RoPE, Depthwise Separable Conv (K=7), and SwiGLU FFN (d_ff=5504). (4) Dual Multi-Horizon Prediction Heads producing return forecasts y_hat_{t,h} (Huber) and directional logits z_{t,h} (BCE) across 7 horizons.")),
     ("h1", "3. Pre-Training Convergence & Loss Variance Contraction (2010–2023)"),
-    ("fig", ("papers/figures/fig1_pretraining_curves.png", "Figure 1: Empirical pre-training telemetry across 855 logged steps (Steps 320–15,030). (a) Joint loss tracks below the empirical base-rate BCE floor (0.3459) with -15.2% variance contraction across epochs. (b) In-sample multi-horizon directional accuracy stabilizes around 53.2%.")),
+    ("fig", ("papers/figures/fig1_pretraining_curves.png", "Figure 2: Empirical pre-training telemetry across 855 logged steps (Steps 320–15,030). (a) Joint loss tracks below the empirical base-rate BCE floor (0.3459) with -15.2% variance contraction across epochs. (b) In-sample multi-horizon directional accuracy stabilizes around 53.2%.")),
     ("tbl", (TBL_PRE, "Table 2: Verified pre-training convergence statistics across 855 logged steps (logs/pretraining_telemetry_verified.json).", [82, 58, 38, 68, 38, 40, 38, 42, 108])),
     ("h1", "4. Decomposing the 1-Minute Flat-Bar Artefact vs. True Ranking Alpha"),
     ("p", "A critical methodological insight concerns the binary label d_{t,h} = I(y_{t,h} &gt; 0). At the 1-minute horizon, exact flat bars (y_{t,1m} = 0) account for f_flat = 7.86% (2024), 6.85% (2025), and 6.46% (2026) of all observations, and input bars with ln(H_t/L_t)=0 occur on 13.33%–16.07% of windows (after which P(y_{t,1m} &lt;= 0 | ln(H_t/L_t)=0) = 57.09%–60.63%). Because d_{t,1m} assigns flat bars to class 0, the strictly positive base rate P(y_{t,1m} &gt; 0) is only 46.51% (2024), 46.36% (2025), and 46.15% (2026). Under BCE training, the directional head centers its 1m logit distribution around the negative base-rate log-odds (mean z_{1m} = -0.1627, std = 0.1232). Consequently, uncalibrated thresholding at z_{t,1m} &gt; 0 yields a 0.0% positive prediction rate (predicting 0 on all bars) and achieves a raw accuracy of 1 - P(y&gt;0) = 53.49%, 53.64%, and 53.85%. Symmetrically, at 60m and 1d, positive equity drift shifts mean logits to +0.0603 and +0.1275 (std 0.0135 and 0.0160), so uncalibrated z &gt; 0 predicts +1 on 100.0% of bars."),
     ("eq", "z_cal_{t,h} = z_{t,h} - (1/W) * sum_{j=1}^W z_{t-j,h};   Acc_cal(h) = P( I(z_cal_{t,h} > 0) == I(y_{t,h} > 0) ),   NZAUC(h) = AUC(z_{t,h}, y_{t,h} | y_{t,h} != 0)", "5"),
-    ("p", "To eliminate this static threshold bias completely, we evaluate: (1) <b>Strict Non-Zero Accuracy (y != 0)</b>; (2) <b>Causal Prior-Calibrated Accuracy</b> (thresholding z_{t,h} at its trailing 256-step causal mean); (3) <b>All-Bar and Strict Non-Zero ROC-AUC (NZAUC)</b>; (4) <b>Non-Overlapping Horizon Rank IC</b> stepped by S_h = ceil(tau_h / 32) windows (giving N_eff = 627–630 non-overlapping daily observations per year across the 15 tickers); and (5) <b>1-Minute |y|-Quartile Stratification</b> (Table 4 and Figure 2)."),
-    ("fig", ("papers/figures/fig2_oos_directional_accuracy.png", "Figure 2: (a) All-Bar vs. Strict Non-Zero (y != 0) ROC-AUC across all 7 horizons. (b) 1-Minute Prior-Calibrated Accuracy and ROC-AUC across strictly non-zero |return| quartiles (Q1..Q4), showing empirical discrimination marginally above chance (+0.018 AUC).")),
+    ("p", "To eliminate this static threshold bias completely, we evaluate: (1) <b>Strict Non-Zero Accuracy (y != 0)</b>; (2) <b>Causal Prior-Calibrated Accuracy</b> (thresholding z_{t,h} at its trailing 256-step causal mean); (3) <b>All-Bar and Strict Non-Zero ROC-AUC (NZAUC)</b>; (4) <b>Non-Overlapping Horizon Rank IC</b> stepped by S_h = ceil(tau_h / 32) windows (giving N_eff = 627–630 non-overlapping daily observations per year across the 15 tickers); and (5) <b>1-Minute |y|-Quartile Stratification</b> (Table 4 and Figure 3)."),
+    ("fig", ("papers/figures/fig2_oos_directional_accuracy.png", "Figure 3: (a) All-Bar vs. Strict Non-Zero (y != 0) ROC-AUC across all 7 horizons. (b) 1-Minute Prior-Calibrated Accuracy and ROC-AUC across strictly non-zero |return| quartiles (Q1..Q4), showing empirical discrimination marginally above chance (+0.018 AUC).")),
     ("tbl", (TBL_OOS_UNIFIED, "Table 3: Unified 15-ticker stratified OOS evaluation of Frozen Epoch 3 across 2024 (8,044 win), 2025 (8,060 win), and 2026 (8,100 win).", [52, 24, 28, 32, 34, 34, 38, 38, 38, 38, 38, 44])),
     ("tbl", (TBL_1M_BUCKETS, "Table 4: 1-Minute return-magnitude |y| quartile decomposition (Flat y=0 vs. strictly non-zero Q1–Q4 quartiles; note Q1 AUC matches overall 1m AUC as signal concentrates in smallest moves).", [88, 56, 56, 38, 56, 38, 56, 56, 38])),
     ("tbl", (TBL_BASELINES, "Table 5: Capacity baselines vs. Conformer 1.19B across 7 horizons on the 2024 out-of-sample cohort (Strict Non-Zero ROC-AUC) alongside multi-year non-zero means (2024–2026).", [96, 36, 28, 28, 28, 28, 28, 28, 28, 38, 38, 38])),
@@ -930,6 +939,7 @@ u_elements = []
 sec_idx = 0
 eq_idx = 0
 tbl_idx = 0
+fig_idx = 0
 for item in raw_u_elements:
     kind = item[0]
     if kind == "h1":
@@ -944,10 +954,16 @@ for item in raw_u_elements:
         rows, cap, widths = item[1]
         cap_clean = re.sub(r"^Table\s+\d+:\s*", "", cap)
         u_elements.append(("tbl", (rows, f"Table {tbl_idx}: {cap_clean}", widths)))
+    elif kind == "fig":
+        fig_idx += 1
+        fpath, cap = item[1]
+        cap_clean = re.sub(r"^Figure\s+\d+:\s*", "", cap)
+        u_elements.append(("fig", (fpath, f"Figure {fig_idx}: {cap_clean}")))
     elif kind == "p":
         txt = item[1]
         if sec_idx == 4:
             txt = txt.replace("(Künsch, 1989)", "(Künsch, 1989 [16])")
+            txt = re.sub(r"\bFigure 2\b", "Figure 3", txt)
         elif sec_idx == 5:
             txt = re.sub(r"\bTable 1\b", "Table 8", txt)
             txt = re.sub(r"\bTable 2\b", "Table 9", txt)
@@ -959,8 +975,12 @@ for item in raw_u_elements:
             txt = txt.replace("[1]", "[14]").replace("[2]", "[15]")
         elif sec_idx == 7:
             txt = re.sub(r"\bTable 1\b", "Table 12", txt)
+            txt = re.sub(r"\bFigure 4\b", "Figure 5", txt)
+            txt = re.sub(r"\bFigure 1\b", "Figure 5", txt)
         elif sec_idx == 8:
             txt = re.sub(r"\bTable 2\b", "Table 13", txt)
+            txt = re.sub(r"\bFigure 5\b", "Figure 6", txt)
+            txt = re.sub(r"\bFigure 2\b", "Figure 6", txt)
             txt = txt.replace("[1]", "[17]").replace("[2]", "[18]").replace("[3]", "[19]")
         elif sec_idx == 9:
             txt = (

@@ -164,6 +164,9 @@ Table 1 provides the exact tensor-by-tensor parameter verification of the traine
 
 *Table 1: Deterministic layer-by-layer parameter audit of the 1.189-Billion parameter Financial Conformer Foundation Model.*
 
+![Figure 1: Architectural Schematic of the 1.189B Parameter Financial Conformer Foundation Model](figures/fig1_architecture_schematic.png)  
+*Figure 1: Architectural schematic of the 1,189,135,740-parameter Financial Conformer Foundation Model. (1) Stationary Microstructure Feature Engine mapping raw 1m OHLCV bars into $\mathbb{R}^8$. (2) Multi-Scale Inception Tokenizer with 6 parallel 1D convolution branches ($K \in \{3, 7, 15, 31, 63, 127\}$) projecting 2,046 channels into 512 causal patch tokens in $\mathbb{R}^{2048}$. (3) 20 Conformer Blocks with Pre-RMSNorm, Grouped-Query Attention (GQA, 16Q/8KV), RoPE, Depthwise Separable Conv ($K=7$), and SwiGLU FFN ($d_{\text{ff}}=5504$). (4) Dual Multi-Horizon Prediction Heads producing return forecasts $\hat{y}_{t,h}$ (Huber) and directional logits $z_{t,h}$ (BCE) across 7 horizons.*
+
 ---
 
 ## 4. Pre-Training Protocol & Empirical Convergence Dynamics
@@ -171,8 +174,8 @@ Table 1 provides the exact tensor-by-tensor parameter verification of the traine
 ### 4.1 Corpus & Hardware Infrastructure
 The model was pre-trained on **168 consecutive monthly Parquet shards** (`2010-01` through `2023-12`) from the `mito0o852/OHLCV-1m` corpus on an **NVIDIA A100-SXM4-80GB** GPU node using native `bfloat16` mixed precision, `torch.compile` graph fusion, FlashAttention-2 kernels, and activation gradient checkpointing. Training proceeded for **3 full epochs** ($15,030$ optimization steps; $5,010$ steps per epoch) using AdamW ($\beta_1=0.9, \beta_2=0.95, \epsilon=10^{-8}$, weight decay $\lambda_{\text{wd}}=0.1$), peak learning rate $\eta_{\max} = 1.5 \times 10^{-4}$ with cosine annealing, global gradient norm clipping at $1.0$, and effective batch size $B_{\text{eff}} = 64$ ($B=8 \times 8$ gradient accumulation steps, representing $131,072$ bars per optimizer step).
 
-![Figure 1: Empirical Pre-Training Loss and Accuracy Trajectory](figures/fig1_pretraining_curves.png)  
-*Figure 1: Empirical pre-training telemetry extracted from $n=855$ real logged steps (`logs/pretraining_telemetry_verified.json`) across Steps 320–15,030. (a) Total joint loss ($\mathcal{L}_{\text{Huber}} + 0.5\mathcal{L}_{\text{BCE}}$) consistently tracks below the random binary cross-entropy floor ($0.5 \ln 2 \approx 0.34657$) while exhibiting monotonic variance contraction across epochs. (b) In-sample multi-horizon directional accuracy maintains a $53.2\%$ rolling mean well above the $50.0\%$ martingale null.*
+![Figure 2: Empirical Pre-Training Loss and Accuracy Trajectory](figures/fig1_pretraining_curves.png)  
+*Figure 2: Empirical pre-training telemetry extracted from $n=855$ real logged steps (`logs/pretraining_telemetry_verified.json`) across Steps 320–15,030. (a) Total joint loss ($\mathcal{L}_{\text{Huber}} + 0.5\mathcal{L}_{\text{BCE}}$) consistently tracks below the random binary cross-entropy floor ($0.5 \ln 2 \approx 0.34657$) while exhibiting monotonic variance contraction across epochs. (b) In-sample multi-horizon directional accuracy maintains a $53.2\%$ rolling mean well above the $50.0\%$ martingale null.*
 
 ### 4.2 Quantitative Analysis of Pre-Training Telemetry
 Table 2 summarizes the exact empirical pre-training statistics across all 855 logged telemetry steps (`logs/pretraining_telemetry_verified.json`). Because 1-minute returns standardized via $100 y_{t,\tau}$ have tiny absolute magnitudes relative to the Huber transition $\delta=1.0$, the total loss is dominated by the weighted directional cross-entropy term $0.5 \mathcal{L}_{\text{BCE}}$, whose theoretical uninformative martingale floor is $0.5 \ln(2) = 0.346574$.
@@ -185,7 +188,7 @@ Table 2 summarizes the exact empirical pre-training statistics across all 855 lo
 
 *Table 2: Empirical pre-training convergence statistics across 855 logged steps (`logs/pretraining_telemetry_verified.json`).*
 
-Three critical empirical phenomena emerge from Table 2 and Figure 1:
+Three critical empirical phenomena emerge from Table 2 and Figure 2:
 1. **Sub-Martingale Loss Stabilization:** Across all three epochs, mean joint loss ($0.3447\text{–}0.3450$) and mean directional BCE ($0.6894\text{–}0.6899$) remain strictly below the random-walk cross-entropy ceiling ($\ln 2 = 0.69315$), with individual mini-batches reaching total loss minima of $0.3176$ (BCE $0.6352$) and batch directional accuracy maxima of **$75.00\%$**.
 2. **Monotonic Variance Contraction ($-15.2\%$):** While mean training loss in noisy financial time series is bounded below by the irreducible stochastic innovation variance of price shocks, the standard deviation of batch loss contracts monotonically across epochs: $\sigma_{\text{Ep1}} = 0.0079 \to \sigma_{\text{Ep2}} = 0.0071 \to \sigma_{\text{Ep3}} = 0.0067$ (a **$-15.2\%$** reduction in loss volatility), indicating progressive manifold stabilization across the 20 Conformer blocks.
 3. **Multi-Epoch Weight Stabilization:** As confirmed by our exact Frobenius norm tensor audit (`logs/tier1_verified_audit.json`), global relative weight change $\|\Delta \mathbf{W}\|_F / \|\mathbf{W}\|_F$ decelerates from **$10.0001\%$** between Epoch 1 and Epoch 2 down to **$5.7305\%$** between Epoch 2 and Epoch 3 under cosine learning-rate annealing.
@@ -210,8 +213,8 @@ To evaluate true out-of-sample generalization without look-ahead bias, we froze 
 
 *Table 3: Full 27-shard (95,040-window) zero-shot out-of-sample evaluation across 2024, 2025, and 2026 (`logs/oos_evaluation_results.json`).*
 
-![Figure 2: Out-of-Sample Directional Accuracy and Baseline Comparison](figures/fig2_oos_directional_accuracy.png)  
-*Figure 2: (a) Zero-shot out-of-sample directional accuracy across 95,040 test windows (2024–2026) by forecast horizon. (b) Multi-epoch Conformer scaling (`Epoch 1`, `Epoch 2`, `Epoch 3`) versus four classical quantitative baselines on the 2024 OOS cohort across both Raw Directional Accuracy and Strictly Non-Zero Directional Accuracy.*
+![Figure 3: Out-of-Sample Directional Accuracy and Baseline Comparison](figures/fig2_oos_directional_accuracy.png)  
+*Figure 3: (a) Zero-shot out-of-sample directional accuracy across 95,040 test windows (2024–2026) by forecast horizon. (b) Multi-epoch Conformer scaling (`Epoch 1`, `Epoch 2`, `Epoch 3`) versus four classical quantitative baselines on the 2024 OOS cohort across both Raw Directional Accuracy and Strictly Non-Zero Directional Accuracy.*
 
 ### 5.2 Microstructure Class-Distribution Audit & Strict Non-Zero Metrics
 A subtle methodological pitfall in high-frequency 1-minute evaluation is the presence of **zero-return flat bars** ($y_{t,\tau} = 0$, where $C_{t+\tau} = C_t$ due to discrete tick-size quantization). Under the standard binary label definition $d_{t,\tau} = \mathbb{I}(y_{t,\tau} > 0)$, flat bars belong to Class 0 ($y_{t,\tau} \le 0$). To ensure complete transparency, we audited the exact ground-truth class distribution across our OOS evaluation cohorts (`logs/tier1_verified_audit.json`):
