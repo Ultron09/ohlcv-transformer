@@ -34,9 +34,9 @@ GitHub: [@Ultron09](https://github.com/Ultron09) | HF: [@Ultron28](https://huggi
 
 [![DOI](https://zenodo.org/badge/1425150644.svg)](https://doi.org/10.5281/zenodo.23466965)
 [![OpenAIRE](https://img.shields.io/badge/OpenAIRE-Indexed%20Publication-0052cc?logo=openaire&logoColor=white)](https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.23466965)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/AirBorneAI/ohlcv-transformer)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-ohlcv--transformer-blue?logo=github)](https://github.com/Ultron09/ohlcv-transformer)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1.189B%20Model%20Hub-yellow)](https://huggingface.co/Ultron28/ohlcv-transformer)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AirBorneAI/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ultron09/ohlcv-transformer/blob/main/OHLCV_Transformer_Colab.ipynb)
 [![Parameters](https://img.shields.io/badge/Parameters-1%2C189%2C135%2C740%20(1.189B)-crimson)](#-exact-model-architecture-audit-1189135740-parameters)
 [![Papers Available](https://img.shields.io/badge/Research%20Papers-Unified%20Monograph%20%2B%203%20Studies-purple)](#-tier-1-research-papers--unified-monograph)
 [![Context Window](https://img.shields.io/badge/Context-2%2C048%20Minutes%20(~34h)-cyan)](#-executive-summary)
